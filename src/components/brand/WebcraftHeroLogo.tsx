@@ -30,7 +30,7 @@ export function WebcraftHeroLogo() {
     <div
       ref={logoRef}
       data-revealed={revealed ? "true" : "false"}
-      className="webcraft-logo group mx-auto flex max-w-[240px] select-none flex-col items-center justify-center"
+      className="webcraft-logo group mx-auto flex max-w-60 select-none flex-col items-center justify-center"
     >
       <svg
         viewBox="0 0 200 216"

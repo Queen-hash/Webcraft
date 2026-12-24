@@ -185,7 +185,7 @@ export function Footer() {
         <div className="webcraft-footer-grid" aria-hidden="true" />
         <div
           ref={giantRef}
-          className="webcraft-footer-giant pointer-events-none absolute inset-x-0 -bottom-[4vh] z-0 select-none text-center whitespace-nowrap md:-bottom-[5vh]"
+          className="webcraft-footer-giant pointer-events-none absolute inset-x-0 bottom-[-4vh] z-0 select-none text-center whitespace-nowrap md:bottom-[-5vh]"
           aria-hidden="true"
         >
           WEBCRAFT

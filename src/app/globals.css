@@ -357,12 +357,6 @@
     transform: scaleX(1);
   }
 
-  .process-progress {
-    transform: scaleY(0);
-    transform-origin: top;
-    will-change: transform;
-  }
-
   /* About brand mark. CSS transitions rather than an animation library:
      once the reveal settles, the same transform property can carry the
      hover state without an animation-fill conflict. */
@@ -442,238 +436,96 @@
   }
 }
 
-/* Interaction and scroll-linked motion. Kept unlayered so these states beat
-   the base utility classes on the same elements (for example Card shadow). */
-.service-list {
-  display: flex;
-  flex-direction: column;
+/* Proses kerja: papan catatan dengan garis buku dan kartu berpin yang
+   tersambung putus-putus. Garis kertas adalah bagian dari metafora catatan
+   proses, bukan tekstur latar umum. */
+.process-board {
+  --process-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  --process-rule: color-mix(in srgb, var(--color-foreground) 6%, transparent);
 }
 
-.service-row {
-  border-top: 1px solid var(--color-border);
-  padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
+.process-paper {
+  background-image: linear-gradient(to bottom, var(--process-rule) 1px, transparent 1px);
+  background-size: 100% 32px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
 }
 
-.service-row:last-child {
-  border-bottom: 1px solid var(--color-border);
+.process-connector {
+  fill: none;
+  stroke: var(--process-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 8;
 }
 
-.service-row__head {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-  gap: clamp(1.25rem, 3vw, 3rem);
-  align-items: start;
-}
-
-.service-row__name {
-  font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--color-foreground);
-}
-
-.service-row__promise {
-  margin-top: 0.5rem;
-  max-width: 46ch;
-  font-size: 1rem;
-  line-height: 1.6;
-  color: var(--color-foreground);
-}
-
-.service-row__fit {
-  margin-top: 0.75rem;
-  max-width: 52ch;
-  font-size: 0.875rem;
-  line-height: 1.55;
-  color: var(--color-muted-foreground);
-}
-
-.service-row__fit-label {
-  display: block;
-  margin-bottom: 0.15rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted-foreground);
-}
-
-.service-row__buy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.service-row__price {
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--color-foreground);
-}
-
-.service-row__from {
-  display: block;
-  margin-bottom: 0.15rem;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--color-muted-foreground);
-}
-
-.service-row__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8rem;
-  color: var(--color-muted-foreground);
-}
-
-.service-row__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  margin-top: 0.9rem;
-}
-
-.service-row__wa {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--color-muted-foreground);
-  transition: color 160ms ease;
-}
-
-.service-row__wa:hover {
-  color: var(--color-foreground);
-}
-
-.service-row__features {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 2rem;
-  margin-top: clamp(1.25rem, 2.5vw, 1.75rem);
-  padding-top: clamp(1rem, 2vw, 1.25rem);
-  border-top: 1px solid var(--color-border);
-}
-
-.service-row__feature {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.6rem;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--color-foreground);
-}
-
-.service-row__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  margin-top: 0.2rem;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-primary);
-}
-
-/* Baris terakhir (Pengembangan Khusus) dibalik supaya terasa beda: satu-satunya
-   layanan dengan harga mulai dari dan lingkup yang dinegosiasikan. */
-.service-row--dark {
-  margin-inline: calc(-1 * clamp(1rem, 4vw, 2rem));
-  padding-inline: clamp(1rem, 4vw, 2rem);
-  border-top-color: transparent;
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.service-row--dark:last-child {
-  border-bottom-color: transparent;
-}
-
-.service-row--dark .service-row__name,
-.service-row--dark .service-row__promise,
-.service-row--dark .service-row__price,
-.service-row--dark .service-row__feature {
-  color: var(--color-on-primary);
-}
-
-.service-row--dark .service-row__fit,
-.service-row--dark .service-row__fit-label,
-.service-row--dark .service-row__meta,
-.service-row--dark .service-row__from,
-.service-row--dark .service-row__wa {
-  color: color-mix(in srgb, var(--color-on-primary) 78%, transparent);
-}
-
-.service-row--dark .service-row__wa:hover {
-  color: var(--color-on-primary);
-}
-
-.service-row--dark .service-row__features {
-  border-top-color: color-mix(in srgb, var(--color-on-primary) 22%, transparent);
-}
-
-.service-row--dark .service-row__check {
-  background: color-mix(in srgb, var(--color-on-primary) 16%, transparent);
-  color: var(--color-on-primary);
-}
-
-/* Tombol di baris gelap: latar terang, teks gelap, supaya menonjol di atas pita. */
-.service-row--dark .service-row__cta--invert {
-  background: var(--color-on-primary);
-  color: var(--color-primary);
-}
-
-.service-row--dark .service-row__cta--invert:hover {
-  background: color-mix(in srgb, var(--color-on-primary) 88%, transparent);
-}
-
-@media (max-width: 900px) {
-  .service-row__head {
-    grid-template-columns: 1fr;
-  }
-
-  .service-row__actions {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
-
-@media (max-width: 640px) {
-  .service-row__features {
-    grid-template-columns: 1fr;
-  }
-}
-
-.process-node,
 .process-card {
-  transition-property: background-color, color, border-color, box-shadow;
-  transition-duration: 300ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-[data-process-step][data-active="true"] .process-node {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
+  --process-tone: var(--color-accent);
+  --process-tone-soft: color-mix(in srgb, var(--color-accent) 10%, var(--color-card));
+  --process-tone-line: color-mix(in srgb, var(--color-accent) 26%, var(--color-card));
+  position: relative;
   box-shadow:
-    0 0 0 4px color-mix(in srgb, var(--color-primary) 12%, transparent),
-    0 6px 14px -6px color-mix(in srgb, var(--color-primary) 40%, transparent);
+    0 20px 36px -26px rgb(15 23 42 / 0.35),
+    0 2px 8px -3px rgb(15 23 42 / 0.1);
+  transition:
+    scale 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
 }
 
-[data-process-step][data-active="true"] .process-card {
-  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
-  box-shadow: 0 12px 28px -20px color-mix(in srgb, var(--color-primary) 45%, transparent);
+.process-card[data-tone="ink"] {
+  --process-tone: var(--color-primary);
+  --process-tone-soft: color-mix(in srgb, var(--color-primary) 9%, var(--color-card));
+  --process-tone-line: color-mix(in srgb, var(--color-primary) 24%, var(--color-card));
+}
+
+.dark .process-card {
+  box-shadow:
+    0 24px 44px -26px rgb(0 0 0 / 0.9),
+    0 2px 10px -4px rgb(0 0 0 / 0.55);
+}
+
+.process-panel {
+  background-color: var(--process-tone-soft);
+  border-color: var(--process-tone-line);
+}
+
+.process-pin,
+.process-number {
+  color: var(--process-tone);
+}
+
+.process-pin {
+  filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.18));
+}
+
+.process-details {
+  border-color: var(--process-tone-line);
+}
+
+.process-bullet {
+  background-color: var(--process-tone);
+}
+
+@media (hover: hover) {
+  .process-card:hover {
+    z-index: 20;
+    scale: 1.018;
+    box-shadow:
+      0 26px 48px -26px rgb(15 23 42 / 0.42),
+      0 4px 12px -4px rgb(15 23 42 / 0.12);
+  }
+
+  .dark .process-card:hover {
+    box-shadow:
+      0 28px 52px -26px rgb(0 0 0 / 0.95),
+      0 4px 14px -4px rgb(0 0 0 / 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-card:hover {
+    scale: none;
+  }
 }
 
 .portfolio-preview {
@@ -684,28 +536,11 @@
   transform: scale(1.03);
 }
 
-/* Marquee portofolio: gulir ke kiri tanpa batas, berhenti saat hover atau sentuh. */
-@keyframes portfolio-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.portfolio-marquee-track {
-  animation: portfolio-marquee 48s linear infinite;
-  will-change: transform;
-}
-
-.portfolio-marquee:hover .portfolio-marquee-track,
-.portfolio-marquee:focus-within .portfolio-marquee-track,
-.portfolio-marquee:active .portfolio-marquee-track {
-  animation-play-state: paused;
-}
-
+/* Carousel portofolio: scroll horizontal native (swipe, trackpad, wheel
+   horizontal, tarik dengan mouse) dan gulir otomatis yang berhenti saat
+   hover, fokus, atau disentuh. */
 .portfolio-marquee {
+  cursor: grab;
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0,
@@ -716,8 +551,14 @@
   mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
 }
 
+.portfolio-marquee[data-dragging="true"] {
+  cursor: grabbing;
+  user-select: none;
+}
+
 @media (max-width: 640px) {
   .portfolio-marquee {
+    cursor: default;
     -webkit-mask-image: none;
     mask-image: none;
   }
@@ -946,19 +787,11 @@ html[data-theme-transition] *::after {
     transition: none !important;
   }
 
-  .process-progress {
-    transform: scaleY(1) !important;
-  }
-
   .portfolio-preview,
   .group:hover .portfolio-preview,
   .group\/card:hover .portfolio-preview {
     transform: none !important;
     transition: none !important;
-  }
-
-  .portfolio-marquee-track {
-    animation: none !important;
   }
 
   .webcraft-footer-aurora,

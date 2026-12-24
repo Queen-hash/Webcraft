@@ -64,11 +64,17 @@ const portfolioItems: PortfolioItem[] = [
   },
 ]
 
-/** Track berisi dua salinan daftar supaya loop terlihat mulus. */
+/** Track berisi dua salinan daftar supaya gulir berulang terlihat mulus. */
 const marqueeItems = [...portfolioItems, ...portfolioItems]
+
+const AUTO_SCROLL_LOOP_MS = 48_000
+const TOUCH_RESUME_DELAY_MS = 1_400
+const DRAG_THRESHOLD_PX = 6
 
 export function Portfolio() {
   const sectionRef = useRef<HTMLElement>(null)
+  const carouselRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
 
   useEffect(() => {
@@ -104,6 +110,177 @@ export function Portfolio() {
     return () => ctx.revert()
   }, [reducedMotion])
 
+  useEffect(() => {
+    const carousel = carouselRef.current
+    const track = trackRef.current
+    if (!carousel || !track) return
+
+    let frame = 0
+    let loopWidth = 0
+    let position = carousel.scrollLeft
+    let lastTime = performance.now()
+    let hovered = false
+    let focused = false
+    let touching = false
+    let dragging = false
+    let dragPointerId: number | null = null
+    let dragStartX = 0
+    let dragStartLeft = 0
+    let suppressClick = false
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined
+
+    const measure = () => {
+      const first = track.children[0] as HTMLElement | undefined
+      const fifth = track.children[portfolioItems.length] as HTMLElement | undefined
+      loopWidth = first && fifth ? fifth.offsetLeft - first.offsetLeft : 0
+    }
+
+    const tick = (now: number) => {
+      const elapsed = Math.min(now - lastTime, 64)
+      lastTime = now
+      const actual = carousel.scrollLeft
+
+      if (!hovered && !focused && !touching && !dragging && loopWidth > 0) {
+        if (Math.abs(actual - position) > 1.5) position = actual
+        position += (loopWidth / AUTO_SCROLL_LOOP_MS) * elapsed
+        while (position >= loopWidth) position -= loopWidth
+        carousel.scrollLeft = position
+      } else {
+        position = actual
+      }
+
+      frame = requestAnimationFrame(tick)
+    }
+
+    const handlePointerEnter = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") hovered = true
+    }
+
+    const handlePointerLeave = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") hovered = false
+    }
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") {
+        hovered = true
+        if (event.button !== 0) return
+        dragPointerId = event.pointerId
+        dragStartX = event.clientX
+        dragStartLeft = carousel.scrollLeft
+        return
+      }
+
+      touching = true
+      if (resumeTimer) clearTimeout(resumeTimer)
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (dragPointerId !== event.pointerId || (event.buttons & 1) === 0) return
+
+      const deltaX = event.clientX - dragStartX
+      if (!dragging && Math.abs(deltaX) > DRAG_THRESHOLD_PX) {
+        dragging = true
+        carousel.dataset.dragging = "true"
+        if (!carousel.hasPointerCapture(event.pointerId)) {
+          carousel.setPointerCapture(event.pointerId)
+        }
+      }
+
+      if (!dragging) return
+
+      event.preventDefault()
+      carousel.scrollLeft = dragStartLeft - deltaX
+    }
+
+    const handlePointerUp = (event: PointerEvent) => {
+      if (dragPointerId === event.pointerId) {
+        dragPointerId = null
+        if (dragging) {
+          dragging = false
+          delete carousel.dataset.dragging
+          if (carousel.hasPointerCapture(event.pointerId)) {
+            carousel.releasePointerCapture(event.pointerId)
+          }
+          // Drag tidak boleh ikut memicu klik pada tautan "Buka demo".
+          suppressClick = true
+          window.setTimeout(() => {
+            suppressClick = false
+          }, 0)
+        }
+      }
+
+      if (event.pointerType !== "mouse") {
+        if (resumeTimer) clearTimeout(resumeTimer)
+        resumeTimer = setTimeout(() => {
+          touching = false
+          resumeTimer = undefined
+        }, TOUCH_RESUME_DELAY_MS)
+      }
+    }
+
+    const handlePointerCancel = (event: PointerEvent) => {
+      handlePointerUp(event)
+    }
+
+    const handleClickCapture = (event: MouseEvent) => {
+      if (!suppressClick) return
+      event.preventDefault()
+      event.stopPropagation()
+      suppressClick = false
+    }
+
+    const handleFocusIn = () => {
+      focused = true
+    }
+
+    const handleFocusOut = (event: FocusEvent) => {
+      if (!carousel.contains(event.relatedTarget as Node | null)) focused = false
+    }
+
+    const handleDragStart = (event: DragEvent) => {
+      event.preventDefault()
+    }
+
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
+
+    if (!reducedMotion) {
+      measure()
+      resizeObserver?.observe(track)
+      window.addEventListener("resize", measure)
+      frame = requestAnimationFrame(tick)
+    }
+
+    carousel.addEventListener("pointerenter", handlePointerEnter)
+    carousel.addEventListener("pointerleave", handlePointerLeave)
+    carousel.addEventListener("pointerdown", handlePointerDown)
+    carousel.addEventListener("pointermove", handlePointerMove)
+    carousel.addEventListener("pointerup", handlePointerUp)
+    carousel.addEventListener("pointercancel", handlePointerCancel)
+    carousel.addEventListener("click", handleClickCapture, true)
+    carousel.addEventListener("dragstart", handleDragStart)
+    carousel.addEventListener("focusin", handleFocusIn)
+    carousel.addEventListener("focusout", handleFocusOut)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      if (resumeTimer) clearTimeout(resumeTimer)
+      resizeObserver?.disconnect()
+      delete carousel.dataset.dragging
+      window.removeEventListener("resize", measure)
+      carousel.removeEventListener("pointerenter", handlePointerEnter)
+      carousel.removeEventListener("pointerleave", handlePointerLeave)
+      carousel.removeEventListener("pointerdown", handlePointerDown)
+      carousel.removeEventListener("pointermove", handlePointerMove)
+      carousel.removeEventListener("pointerup", handlePointerUp)
+      carousel.removeEventListener("pointercancel", handlePointerCancel)
+      carousel.removeEventListener("click", handleClickCapture, true)
+      carousel.removeEventListener("dragstart", handleDragStart)
+      carousel.removeEventListener("focusin", handleFocusIn)
+      carousel.removeEventListener("focusout", handleFocusOut)
+    }
+  }, [reducedMotion])
+
   return (
     <section
       ref={sectionRef}
@@ -124,22 +301,25 @@ export function Portfolio() {
             Empat Demo yang Bisa Anda Coba
           </h2>
           <p data-portfolio-heading className="text-base text-muted-foreground sm:text-lg">
-            Semua demo di bawah ini berjalan penuh dan bisa dibuka tanpa mendaftar. Arahkan kursor
-            atau sentuh untuk menghentikan gulirannya.
+            Semua demo di bawah ini berjalan penuh dan bisa dibuka tanpa mendaftar. Geser untuk
+            melihat lainnya; gulir otomatis berhenti saat Anda mengarahkan kursor atau menyentuh
+            kartu.
           </p>
         </header>
 
         <div
+          ref={carouselRef}
           data-portfolio-carousel
-          className="portfolio-marquee group relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="portfolio-marquee no-scrollbar group relative overflow-x-auto overflow-y-hidden overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           role="region"
           aria-roledescription="carousel"
           aria-label="Contoh website"
           tabIndex={0}
         >
           <div
+            ref={trackRef}
             data-portfolio-track
-            className="portfolio-marquee-track flex w-max items-stretch gap-4 sm:gap-6"
+            className="flex w-max items-stretch gap-4 sm:gap-6"
           >
             {marqueeItems.map((item, index) => {
               const duplicate = index >= portfolioItems.length
@@ -147,10 +327,9 @@ export function Portfolio() {
                 <Card
                   key={`${item.id}-${index}`}
                   aria-hidden={duplicate ? "true" : undefined}
-                  inert={duplicate ? true : undefined}
-                  className="group/card flex w-[78vw] shrink-0 flex-col overflow-hidden sm:w-[46vw] lg:w-[calc((100vw-8rem)/3)] xl:w-[380px]"
+                  className="group/card relative flex w-[78vw] shrink-0 flex-col overflow-hidden sm:w-[46vw] lg:w-[calc((100vw-8rem)/3)] xl:w-95"
                 >
-                  <div className="relative aspect-[41/20] overflow-hidden bg-muted">
+                  <div className="relative aspect-41/20 overflow-hidden bg-muted">
                     <Image
                       src={item.image}
                       alt={duplicate ? "" : `Pratinjau ${item.title}`}
@@ -184,7 +363,11 @@ export function Portfolio() {
                       ))}
                     </div>
                     <Button asChild variant="outline" className="mt-3 w-full">
-                      <Link href={demoLinks[item.id]!} tabIndex={duplicate ? -1 : undefined}>
+                      <Link
+                        href={demoLinks[item.id]!}
+                        tabIndex={duplicate ? -1 : undefined}
+                        className="after:absolute after:inset-0 after:content-['']"
+                      >
                         <Eye className="h-4 w-4" aria-hidden="true" />
                         Buka demo
                       </Link>

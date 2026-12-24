@@ -61,3 +61,70 @@ test.describe("mobile", () => {
     await expect(rows(page)).toHaveCount(4)
   })
 })
+
+test("density toggle switches between five and all eight features", async ({ page }) => {
+  await openServices(page, 1280)
+
+  const ringkas = page.getByRole("button", { name: "Ringkas", exact: true })
+  const lengkap = page.getByRole("button", { name: "Lengkap", exact: true })
+
+  await expect(lengkap).toHaveAttribute("aria-pressed", "true")
+  await expect(ringkas).toHaveAttribute("aria-pressed", "false")
+
+  await ringkas.click()
+  await expect(ringkas).toHaveAttribute("aria-pressed", "true")
+  await expect(lengkap).toHaveAttribute("aria-pressed", "false")
+
+  for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {
+    await expect(
+      page.locator(`#services [data-service-id="${id}"] .pricing-card__feature`)
+    ).toHaveCount(5)
+  }
+
+  const firstCard = page.locator('#services [data-service-id="company-profile"]')
+  await firstCard.getByRole("button", { name: "+ 3 fitur lainnya" }).click()
+  await expect(firstCard.locator(".pricing-card__feature")).toHaveCount(8)
+  await expect(firstCard.getByRole("button", { name: "Tutup fitur" })).toHaveAttribute(
+    "aria-expanded",
+    "true"
+  )
+  await expect(
+    page.locator('#services [data-service-id="landing-page"] .pricing-card__feature')
+  ).toHaveCount(5)
+
+  await firstCard.getByRole("button", { name: "Tutup fitur" }).click()
+  await expect(firstCard.locator(".pricing-card__feature")).toHaveCount(5)
+
+  await lengkap.click()
+  for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {
+    await expect(
+      page.locator(`#services [data-service-id="${id}"] .pricing-card__feature`)
+    ).toHaveCount(8)
+  }
+  await expect(page.getByRole("button", { name: /fitur lainnya/ })).toHaveCount(0)
+})
+
+test("pricing cards show sourced payment terms and highlight Custom without popularity claims", async ({
+  page,
+}) => {
+  await openServices(page, 1280)
+
+  await expect(page.locator("#services").getByText(/paling populer|most popular/i)).toHaveCount(0)
+  await expect(
+    page.locator("#services").getByText(
+      "Pembayaran dua tahap: uang muka sebelum pengerjaan dan pelunasan sebelum peluncuran. Persentase tercantum di penawaran."
+    )
+  ).toBeVisible()
+
+  const custom = page.locator('#services [data-service-id="custom"]')
+  await expect(custom.locator(".pricing-card__price")).toContainText("12.000.000")
+  await expect(custom.getByText("Mulai dari", { exact: true })).toBeVisible()
+  await expect(custom.getByText("Harga awal, final sesuai lingkup")).toBeVisible()
+
+  const strip = page.locator("#services").getByText("Berlaku untuk semua paket").locator("..")
+  await expect(strip.getByText("Hosting dan SSL 1 tahun", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Dua putaran revisi desain", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Garansi bug 30 hari", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Kode sumber setelah pelunasan", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Domain didaftarkan atas nama Anda", { exact: true })).toBeVisible()
+})

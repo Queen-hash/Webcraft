@@ -69,7 +69,7 @@ export function About() {
             <WebcraftHeroLogo />
           </div>
 
-          <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-[30rem]">
+          <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-120">
             <h3
               data-scroll-reveal
               style={revealDelay(0)}

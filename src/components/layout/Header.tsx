@@ -56,7 +56,7 @@ export function Header() {
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-colors duration-300",
         isScrolled
-          ? "border-b border-border bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75"
+          ? "border-b border-border bg-background/90 backdrop-blur-md supports-backdrop-filter:bg-background/75"
           : "bg-transparent"
       )}
     >

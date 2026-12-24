@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 gsap.registerPlugin(ScrollTrigger)
 
 const proofPoints = [
-  { term: "3 demo", detail: "Bisa Anda coba sekarang" },
+  { term: "4 demo", detail: "Bisa Anda coba sekarang" },
   { term: "Garansi bug", detail: "30 hari setelah peluncuran" },
   { term: "Kode sumber", detail: "Milik Anda setelah lunas" },
 ]
@@ -98,8 +98,8 @@ export function Hero() {
       </div>
 
       <div data-parallax-bg className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div className="hero-orb-primary absolute -right-24 -top-32 h-80 w-80 rounded-full blur-3xl sm:h-[30rem] sm:w-[30rem]" />
-        <div className="hero-orb-accent absolute -bottom-40 -left-24 h-80 w-80 rounded-full blur-3xl sm:h-[30rem] sm:w-[30rem]" />
+        <div className="hero-orb-primary absolute -right-24 -top-32 h-80 w-80 rounded-full blur-3xl sm:h-120 sm:w-120" />
+        <div className="hero-orb-accent absolute -bottom-40 -left-24 h-80 w-80 rounded-full blur-3xl sm:h-120 sm:w-120" />
       </div>
 
       <div className="container relative py-14 sm:py-20 lg:py-24">

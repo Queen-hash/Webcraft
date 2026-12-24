@@ -205,7 +205,14 @@ export default function OrderPage() {
           >
             Kafe
           </Link>
-          , atau{" "}
+          ,{" "}
+          <Link
+            href="/demo/katalog"
+            className="font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            Katalog
+          </Link>
+          , dan{" "}
           <Link
             href="/demo/saas"
             className="font-semibold text-primary underline-offset-4 hover:underline"
@@ -256,7 +263,7 @@ export default function OrderPage() {
               <form onSubmit={handleSubmit} className="relative space-y-5">
                 <div
                   aria-hidden="true"
-                  className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden"
+                  className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden"
                 >
                   <label htmlFor="website">Website</label>
                   <input
@@ -382,7 +389,7 @@ export default function OrderPage() {
                     required
                     checked={formData.consent}
                     onChange={handleConsentChange}
-                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[var(--color-accent)]"
+                    className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-accent"
                   />
                   <div className="space-y-1">
                     <Label

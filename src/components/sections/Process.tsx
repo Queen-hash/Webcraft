@@ -1,178 +1,221 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { useReducedMotion } from "@/hooks/useReducedMotion"
+import { useEffect, useRef, useState } from "react"
 import { processSteps } from "@/data/services"
+import { RevealObserver } from "@/components/scroll/RevealObserver"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
+import { revealDelay } from "@/lib/reveal"
 import { cn } from "@/lib/utils"
-import { MessageSquare, FileText, Code, Rocket, CheckCircle, Palette } from "lucide-react"
 
-gsap.registerPlugin(ScrollTrigger)
+type Connector = { id: string; d: string }
 
-const iconMap = { MessageSquare, FileText, Code, Rocket, CheckCircle, Palette }
+const cardRotations = [
+  "rotate-[-1.4deg] md:rotate-[-2.2deg]",
+  "rotate-[1.2deg] md:rotate-[2deg]",
+  "rotate-[-1.1deg] md:rotate-[-1.8deg]",
+  "rotate-[1.3deg] md:rotate-[2.1deg]",
+  "rotate-[-1.2deg] md:rotate-[-1.9deg]",
+]
+
+function PushPin({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+    </svg>
+  )
+}
+
+function offsetWithin(el: HTMLElement, ancestor: HTMLElement) {
+  let x = 0
+  let y = 0
+  let node: HTMLElement | null = el
+  while (node && node !== ancestor) {
+    x += node.offsetLeft
+    y += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return { x, y }
+}
 
 export function Process() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const reducedMotion = useReducedMotion()
+  const boardRef = useRef<HTMLDivElement>(null)
+  const cardRefs = useRef<Array<HTMLElement | null>>([])
+  const [connectors, setConnectors] = useState<Connector[]>([])
 
   useEffect(() => {
-    if (reducedMotion || !sectionRef.current) return
+    const board = boardRef.current
+    if (!board) return
 
-    const ctx = gsap.context(() => {
-      const section = sectionRef.current!
-      const heading = section.querySelectorAll("[data-process-heading]")
-      const steps = section.querySelectorAll<HTMLElement>("[data-process-step]")
-      const list = section.querySelector<HTMLElement>("[data-process-list]")
-      const progress = section.querySelector<HTMLElement>("[data-process-progress]")
+    const desktop = window.matchMedia("(min-width: 768px)")
+    let frame = 0
+    let cancelled = false
 
-      gsap.set(heading, { opacity: 0, y: 16 })
-      gsap.set(steps, { opacity: 0, y: 20 })
-
-      gsap.to(heading, {
-        opacity: 1,
-        y: 0,
-        duration: 0.45,
-        stagger: 0.07,
-        ease: "power2.out",
-        scrollTrigger: { trigger: section, start: "top 82%", once: true },
-      })
-
-      gsap.to(steps, {
-        opacity: 1,
-        y: 0,
-        duration: 0.45,
-        ease: "power2.out",
-        scrollTrigger: { trigger: list ?? section, start: "top 78%", once: true },
-      })
-
-      if (list && progress) {
-        const markActive = () => {
-          const center = window.innerHeight * 0.55
-          for (const step of steps) {
-            if (step.getAttribute("data-active") === "true") continue
-            const node = step.querySelector<HTMLElement>(".process-node") ?? step
-            const rect = node.getBoundingClientRect()
-            if (rect.top + rect.height / 2 <= center) {
-              step.setAttribute("data-active", "true")
-            }
-          }
-        }
-
-        gsap.to(progress, {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: list,
-            start: "top 55%",
-            end: "bottom 55%",
-            scrub: 0.3,
-            onUpdate: markActive,
-            onRefresh: markActive,
-          },
-        })
-
-        markActive()
+    const measure = () => {
+      frame = 0
+      if (cancelled) return
+      if (!desktop.matches) {
+        setConnectors((prev) => (prev.length === 0 ? prev : []))
+        return
       }
-    }, sectionRef)
 
-    return () => ctx.revert()
-  }, [reducedMotion])
+      const cards = cardRefs.current.filter((card): card is HTMLElement => card !== null)
+      const boxes = cards.map((card) => {
+        const { x, y } = offsetWithin(card, board)
+        return {
+          left: x,
+          top: y,
+          right: x + card.offsetWidth,
+          width: card.offsetWidth,
+          height: card.offsetHeight,
+        }
+      })
+
+      const next: Connector[] = []
+      for (let index = 0; index < boxes.length - 1; index += 1) {
+        const from = boxes[index]
+        const to = boxes[index + 1]
+        const goingRight = to.left + to.width / 2 > from.left + from.width / 2
+        const startX = goingRight ? from.right - 12 : from.left + 12
+        const startY = from.top + from.height * 0.62
+        const endX = goingRight ? to.left + 12 : to.right - 12
+        const endY = to.top + to.height * 0.3
+        const midX = startX + (endX - startX) / 2
+        next.push({
+          id: `${index}-${index + 1}`,
+          d: `M ${Math.round(startX)} ${Math.round(startY)} C ${Math.round(midX)} ${Math.round(startY)}, ${Math.round(midX)} ${Math.round(endY)}, ${Math.round(endX)} ${Math.round(endY)}`,
+        })
+      }
+      setConnectors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
+    }
+
+    const schedule = () => {
+      if (cancelled || frame) return
+      frame = window.requestAnimationFrame(measure)
+    }
+
+    schedule()
+
+    const observer = new ResizeObserver(schedule)
+    observer.observe(board)
+    for (const card of cardRefs.current) {
+      if (card) observer.observe(card)
+    }
+    desktop.addEventListener("change", schedule)
+
+    return () => {
+      cancelled = true
+      if (frame) window.cancelAnimationFrame(frame)
+      observer.disconnect()
+      desktop.removeEventListener("change", schedule)
+    }
+  }, [])
 
   return (
     <section
-      ref={sectionRef}
       id="process"
-      className="section-pad scroll-mt-20 bg-muted/30"
+      data-reveal-root
+      className="section-pad scroll-mt-20 overflow-x-clip bg-muted/30"
       aria-labelledby="process-title"
     >
       <div className="container">
-        <header className="mx-auto mb-14 max-w-2xl text-center sm:mb-16">
-          <Badge data-process-heading className="mb-4">
+        <header className="relative mx-auto mb-12 max-w-2xl text-center sm:mb-16">
+          <Badge data-scroll-reveal style={revealDelay(0)} className="mb-4">
             Proses Kerja
           </Badge>
           <h2
             id="process-title"
-            data-process-heading
-            className="mb-4 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
+            data-scroll-reveal
+            style={revealDelay(70)}
+            className="text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
           >
             Dari Ide Hingga Online
           </h2>
-          <p data-process-heading className="text-base text-muted-foreground sm:text-lg">
-            Proses transparan, dua putaran revisi desain, dan estimasi timeline yang disepakati sebelum mulai.
+          <p
+            data-scroll-reveal
+            style={revealDelay(140)}
+            className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
+          >
+            Proses transparan, dua putaran revisi desain, dan estimasi timeline yang
+            disepakati sebelum mulai.
           </p>
         </header>
 
-        <div className="relative mx-auto max-w-4xl">
-          {/* Rail: left on mobile, centered on desktop */}
+        <div ref={boardRef} className="process-board relative mx-auto max-w-5xl">
           <div
-            className="absolute bottom-4 left-5 top-4 w-px bg-border md:left-1/2 md:-translate-x-1/2"
             aria-hidden="true"
+            className="process-paper pointer-events-none absolute -inset-x-4 -inset-y-8"
+          />
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full md:block"
           >
-            <span
-              data-process-progress
-              className="process-progress block h-full w-full bg-primary"
-            />
-          </div>
+            {connectors.map((connector) => (
+              <path key={connector.id} d={connector.d} className="process-connector" />
+            ))}
+          </svg>
 
-          <ol data-process-list className="space-y-5 md:space-y-8">
+          <ol className="relative z-10 grid items-start gap-7 md:grid-cols-2 md:gap-x-12 md:gap-y-10 lg:gap-x-20 lg:gap-y-12">
             {processSteps.map((step, index) => {
-              const Icon = iconMap[step.icon] ?? MessageSquare
+              const tone = index % 2 === 0 ? "accent" : "ink"
               const alignRight = index % 2 === 1
 
               return (
                 <li
                   key={step.id}
                   data-process-step
-                  className="relative pl-16 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-6 md:pl-0"
+                  data-scroll-reveal
+                  style={revealDelay((index % 2) * 90)}
+                  className={cn(
+                    "process-step flex justify-center",
+                    alignRight ? "md:mt-14 md:justify-end lg:mt-16" : "md:justify-start"
+                  )}
                 >
-                  {/* Step number */}
-                  <span
-                    className="process-node absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full border-4 border-background bg-primary font-heading text-sm font-bold text-on-primary shadow-md md:static md:col-start-2 md:row-start-1 md:h-12 md:w-12 md:text-base"
-                    aria-hidden="true"
-                  >
-                    {step.id}
-                  </span>
-
-                  <Card
+                  <article
+                    ref={(node) => {
+                      cardRefs.current[index] = node
+                    }}
+                    data-tone={tone}
                     className={cn(
-                      "process-card w-full p-5 sm:p-6 md:p-7",
-                      alignRight ? "md:col-start-3" : "md:col-start-1"
+                      "process-card w-full max-w-[26rem] rounded-[1.75rem] border border-border bg-card p-2.5",
+                      cardRotations[index % cardRotations.length]
                     )}
                   >
-                    <div className="mb-3 flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <span className="block text-[0.65rem] font-bold uppercase tracking-wider text-primary">
-                          Langkah 0{step.id}
-                        </span>
-                        <h3 className="font-heading text-lg font-bold leading-tight text-foreground">
-                          {step.title}
-                        </h3>
-                      </div>
+                    <div className="flex justify-center pb-2.5 pt-1">
+                      <PushPin className="process-pin h-7 w-7" />
                     </div>
-
-                    <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-
-                    <ul className="space-y-2 border-t border-border pt-3.5">
-                      {step.details.map((detail) => (
-                        <li key={detail} className="flex items-start gap-2 text-xs leading-snug text-foreground">
-                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                          <span>{detail}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </Card>
+                    <div className="process-panel rounded-[1.2rem] border p-5 sm:p-6">
+                      <span className="process-number block font-heading text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-[2.75rem]">
+                        {String(step.id).padStart(2, "0")}
+                      </span>
+                      <h3 className="mt-2.5 font-heading text-lg font-bold leading-snug text-foreground sm:text-xl">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                        {step.description}
+                      </p>
+                      <ul className="process-details mt-4 space-y-1.5 border-t pt-3.5">
+                        {step.details.map((detail) => (
+                          <li
+                            key={detail}
+                            className="flex items-start gap-2 text-xs leading-snug text-muted-foreground sm:text-[0.8125rem]"
+                          >
+                            <span
+                              className="process-bullet mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                              aria-hidden="true"
+                            />
+                            <span>{detail}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </article>
                 </li>
               )
             })}
           </ol>
         </div>
       </div>
+      <RevealObserver />
     </section>
   )
 }
