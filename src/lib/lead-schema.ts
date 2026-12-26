@@ -3,6 +3,13 @@ import { services } from "@/data/services"
 export const TIMELINE_OPTIONS = ["asap", "1-2-weeks", "1-month", "flexible"] as const
 export type Timeline = (typeof TIMELINE_OPTIONS)[number]
 
+export const TIMELINE_LABELS: Record<Timeline, string> = {
+  asap: "Secepatnya",
+  "1-2-weeks": "1-2 Minggu",
+  "1-month": "1 Bulan",
+  flexible: "Fleksibel",
+}
+
 export interface LeadDraft {
   serviceId: string
   name: string

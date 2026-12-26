@@ -17,9 +17,9 @@ test("about section states the work and links to services and demos", async ({
   await expect(
     about.getByRole("link", { name: "Layanan & Harga" })
   ).toHaveAttribute("href", "#services")
-  await expect(
-    about.getByRole("link", { name: "Buka Tiga Demo" })
-  ).toHaveAttribute("href", "/demo")
+  const demoLink = about.getByRole("link", { name: "Buka Empat Demo" })
+  await expect(demoLink).toHaveAttribute("href", "/demo")
+  await expect(demoLink).toContainText("katalog")
   await expect(
     about.getByRole("link", { name: "Syarat & Ketentuan" })
   ).toHaveAttribute("href", "/terms")
@@ -36,31 +36,37 @@ test("header links Tentang to the section that exists", async ({ page }) => {
   await expect(page.locator("#about")).toHaveCount(1)
 })
 
-test("demo index lists the three working demos", async ({ page }) => {
+test("demo index lists the four working demos", async ({ page }) => {
   await page.goto("/demo")
 
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Tiga Demo yang Bisa Anda Buka",
+      name: "Empat Demo yang Bisa Anda Buka",
     })
   ).toBeVisible()
 
   const links = page.locator('a[href^="/demo/"]')
-  await expect(links).toHaveCount(3)
+  await expect(links).toHaveCount(4)
 
-  for (const href of ["/demo/property", "/demo/cafe", "/demo/saas"]) {
+  for (const href of [
+    "/demo/property",
+    "/demo/cafe",
+    "/demo/saas",
+    "/demo/katalog",
+  ]) {
     await expect(page.locator(`a[href="${href}"]`)).toBeVisible()
   }
 })
 
-test("order page offers the three demos before the form", async ({ page }) => {
+test("order page offers the four demos before the form", async ({ page }) => {
   await page.goto("/order")
 
   for (const [name, href] of [
     ["Properti", "/demo/property"],
     ["Kafe", "/demo/cafe"],
     ["SaaS", "/demo/saas"],
+    ["Katalog", "/demo/katalog"],
   ]) {
     await expect(
       page.getByRole("link", { name, exact: true })

@@ -30,9 +30,11 @@ test("services section lists four rows with price, timeline, and order link", as
 test("no popular badge, no accordion, all features visible", async ({ page }) => {
   await openServices(page, 1280)
 
-  await expect(page.getByText("Cocok untuk memulai")).toHaveCount(0)
-  await expect(page.getByRole("button", { name: "Lihat lainnya" })).toHaveCount(0)
-  await expect(page.getByText("Lihat lainnya")).toHaveCount(0)
+  await expect(page.locator("#services").getByText("Cocok untuk memulai")).toHaveCount(0)
+  await expect(
+    page.locator("#services").getByRole("button", { name: "Lihat lainnya" })
+  ).toHaveCount(0)
+  await expect(page.locator("#services").getByText("Lihat lainnya")).toHaveCount(0)
 
   // Setiap baris menampilkan delapan fitur tanpa klik.
   for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {

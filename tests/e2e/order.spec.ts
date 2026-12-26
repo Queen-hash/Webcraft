@@ -104,6 +104,83 @@ test("valid submit stores the lead, then opens WhatsApp", async ({ page }) => {
   expect(opened[0]).toContain("https://wa.me/6285926512865")
 })
 
+test("valid submit sends the readable timeline label", async ({ page }) => {
+  await page.route("**/api/orders", async (route) => {
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, id: "test-id", channel: "file" }),
+    })
+  })
+
+  await page.addInitScript(() => {
+    const scope = window as unknown as { __opened: string[] }
+    scope.__opened = []
+    window.open = ((url?: string | URL) => {
+      scope.__opened.push(String(url))
+      return null
+    }) as typeof window.open
+  })
+
+  await page.goto("/order")
+  await fillValidForm(page)
+  await page.locator("#consent").check()
+  await page.locator("#timeline").click()
+  await page.getByRole("option", { name: "1-2 Minggu" }).click()
+  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+
+  await expect(page.getByText("Pesanan tersimpan.")).toBeVisible()
+  const opened = await page.evaluate(
+    () => (window as unknown as { __opened: string[] }).__opened
+  )
+  expect(opened).toHaveLength(1)
+  const message = new URL(opened[0]).searchParams.get("text") ?? ""
+  expect(message).toContain("Timeline: 1-2 Minggu")
+  expect(message).not.toContain("Timeline: 1-2-weeks")
+})
+
+test("saved order cannot be submitted twice", async ({ page }) => {
+  let apiCalls = 0
+  await page.route("**/api/orders", async (route) => {
+    apiCalls += 1
+    await route.fulfill({
+      status: 201,
+      contentType: "application/json",
+      body: JSON.stringify({ ok: true, id: "test-id", channel: "file" }),
+    })
+  })
+
+  await page.addInitScript(() => {
+    const scope = window as unknown as { __opened: string[] }
+    scope.__opened = []
+    window.open = ((url?: string | URL) => {
+      scope.__opened.push(String(url))
+      return null
+    }) as typeof window.open
+  })
+
+  await page.goto("/order")
+  await fillValidForm(page)
+  await page.locator("#consent").check()
+  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+
+  await expect(page.getByText("Pesanan tersimpan.")).toBeVisible()
+  const button = page.getByRole("button", { name: /Pesanan terkirim/ })
+  await expect(button).toBeVisible()
+  await expect(button).toBeDisabled()
+
+  await page.locator("form").evaluate((form) => {
+    ;(form as HTMLFormElement).requestSubmit()
+  })
+  await page.waitForTimeout(250)
+
+  expect(apiCalls).toBe(1)
+  const opened = await page.evaluate(
+    () => (window as unknown as { __opened: string[] }).__opened
+  )
+  expect(opened).toHaveLength(1)
+})
+
 test("footer links to the privacy page", async ({ page }) => {
   await page.goto("/")
   await page

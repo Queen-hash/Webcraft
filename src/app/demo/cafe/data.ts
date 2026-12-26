@@ -193,11 +193,11 @@ const whatsappLink = (message: string) =>
   `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
 
 export const deliveryLink = whatsappLink(
-  "Halo Ruang Rasa, saya ingin pesan antar. Boleh dibantu menu yang tersedia hari ini?"
+  "Halo WebCraft, saya ingin pesan antar dari demo Ruang Rasa. Boleh dibantu menu yang tersedia hari ini?"
 )
 
 export const contactLink = whatsappLink(
-  "Halo Ruang Rasa, saya ingin bertanya tentang menu serta reservasi meja."
+  "Halo WebCraft, saya ingin bertanya tentang menu serta reservasi meja di demo Ruang Rasa."
 )
 
 export interface ReservationDetail {
@@ -209,7 +209,7 @@ export interface ReservationDetail {
 
 export const reservationLink = ({ name, dateLabel, time, guests }: ReservationDetail) => {
   const lines = [
-    "Halo Ruang Rasa, saya ingin reservasi meja.",
+    "Halo WebCraft, saya ingin reservasi meja di demo Ruang Rasa.",
     name ? `Nama: ${name}` : "",
     `Tanggal: ${dateLabel}`,
     `Jam: ${time}`,

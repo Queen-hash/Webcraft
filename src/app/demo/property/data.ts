@@ -158,11 +158,11 @@ const whatsappNumber = "6285926512865"
 export const heroPhoto = photo("photo-1600596542815-ffad4c1539a9")
 
 export const whatsappLink = (property: Property) => {
-  const message = `Halo Prima Properti, saya tertarik dengan ${property.title} di ${property.locationLabel}. Boleh info lebih lanjut?`
+  const message = `Halo WebCraft, saya tertarik dengan ${property.title} di ${property.locationLabel} dari demo Prima Properti. Boleh info lebih lanjut?`
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
 }
 
 export const whatsappInquiryLink = () => {
-  const message = "Halo Prima Properti, saya ingin bertanya tentang unit yang tersedia."
+  const message = "Halo WebCraft, saya ingin bertanya tentang unit yang tersedia di demo Prima Properti."
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
 }

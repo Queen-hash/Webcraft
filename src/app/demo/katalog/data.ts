@@ -304,7 +304,7 @@ export const checkoutLink = (lines: CartLine[]) => {
   }, 0)
 
   const message = [
-    "Halo, saya ingin memesan produk berikut:",
+    "Halo WebCraft, saya ingin memesan produk berikut dari demo Lapis:",
     "",
     ...rows.filter(Boolean),
     "",
@@ -316,6 +316,6 @@ export const checkoutLink = (lines: CartLine[]) => {
 }
 
 export const inquiryLink = () => {
-  const message = "Halo, saya ingin bertanya tentang produk di katalog."
+  const message = "Halo WebCraft, saya ingin bertanya tentang produk di demo katalog Lapis."
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
 }

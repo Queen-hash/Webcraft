@@ -323,7 +323,7 @@ body:has([data-kendali]:not([style*="display: none"])) > main {
   opacity: 0.82;
 }
 
-.kd-sidebar-close {
+.kd-sidebar .kd-sidebar-close {
   display: none;
   margin-left: auto;
   color: var(--kd-sidebar-muted);
@@ -1660,7 +1660,7 @@ body:has([data-kendali]:not([style*="display: none"])) > main {
     visibility: visible;
   }
 
-  .kd-sidebar-close {
+  .kd-sidebar .kd-sidebar-close {
     display: inline-flex;
   }
 

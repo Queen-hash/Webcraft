@@ -15,7 +15,7 @@ const faqs = [
   {
     question: "Saya belum pernah melihat hasil kerja WebCraft. Kenapa saya harus percaya?",
     answer:
-      "Kami belum punya klien berbayar, jadi kami tidak menampilkan testimoni atau angka yang tidak bisa dibuktikan. Yang bisa Anda cek sekarang: tiga demo interaktif di halaman ini, harga dan lingkup yang tertulis, serta garansi bug 30 hari. Jika masih ragu, mulai dari konsultasi tanpa biaya.",
+      "Kami belum punya klien berbayar, jadi kami tidak menampilkan testimoni atau angka yang tidak bisa dibuktikan. Yang bisa Anda cek sekarang: empat demo interaktif di halaman ini, harga dan lingkup yang tertulis, serta garansi bug 30 hari. Jika masih ragu, mulai dari konsultasi tanpa biaya.",
   },
   {
     question: "Apakah saya terikat hosting dan domain WebCraft?",

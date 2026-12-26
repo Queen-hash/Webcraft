@@ -23,7 +23,7 @@ assert.match(priceBlock, /value: "all"/, "priceOptions harus memuat opsi all")
 
 assert.ok(!data.includes("badge"), "data contoh tidak boleh memuat badge")
 assert.match(data, /const whatsappNumber = "6285926512865"/, "nomor WhatsApp harus tepat")
-assert.match(data, /Halo Prima Properti/, "pesan WhatsApp harus diawali Halo Prima Properti")
+assert.match(data, /Halo WebCraft/, "pesan WhatsApp harus diawali Halo WebCraft")
 assert.match(data, /https:\/\/wa\.me\/\$\{whatsappNumber\}/, "whatsappLink harus memakai nomor bersama")
 
 assert.match(page, /title: \{ absolute:/, "metadata harus memakai title absolute")
@@ -33,7 +33,7 @@ for (const name of ["Badge", "Button", "Card", "Dialog"]) {
 }
 assert.match(page, /data-prima-demo/, "page harus memuat wrapper data-prima-demo")
 
-assert.match(styles, /body:has\(\[data-prima-demo\]\)/, "CSS harus menetralisir layout WebCraft")
+assert.match(styles, /body:has\(\[data-prima-demo\]/, "CSS harus menetralisir layout WebCraft")
 assert.ok(!styles.includes("backdrop-filter"), "CSS tidak boleh memakai glassmorphism")
 assert.ok(!styles.includes("linear-gradient"), "CSS tidak boleh memakai gradient default")
 

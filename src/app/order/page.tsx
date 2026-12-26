@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn, discountPercent, formatRupiah } from "@/lib/utils"
-import { validateLead } from "@/lib/lead-schema"
+import { TIMELINE_LABELS, TIMELINE_OPTIONS, validateLead } from "@/lib/lead-schema"
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Loader2, MessageSquare } from "lucide-react"
 
 gsap.registerPlugin(ScrollTrigger)
@@ -89,7 +89,7 @@ export default function OrderPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitState === "submitting") return
+    if (submitState !== "idle") return
 
     const parsed = validateLead({ serviceId: service.id, ...formData })
     if (!parsed.ok) {
@@ -109,7 +109,7 @@ export default function OrderPage() {
       hasDiscount
         ? `- Harga promo: ${formatRupiah(service.price)} (harga normal ${formatRupiah(service.originalPrice)})`
         : `- Harga: ${formatRupiah(service.price)}${service.startsFrom ? " (mulai dari)" : ""}`,
-      `- Timeline: ${parsed.value.timeline}`,
+      `- Timeline: ${TIMELINE_LABELS[parsed.value.timeline]}`,
       "",
       "*Data Kontak:*",
       `- Nama: ${parsed.value.name}`,
@@ -357,10 +357,11 @@ export default function OrderPage() {
                         <SelectValue placeholder="Pilih timeline" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="asap">Secepatnya</SelectItem>
-                        <SelectItem value="1-2-weeks">1-2 Minggu</SelectItem>
-                        <SelectItem value="1-month">1 Bulan</SelectItem>
-                        <SelectItem value="flexible">Fleksibel</SelectItem>
+                        {TIMELINE_OPTIONS.map((value) => (
+                          <SelectItem key={value} value={value}>
+                            {TIMELINE_LABELS[value]}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -426,7 +427,7 @@ export default function OrderPage() {
                     type="submit"
                     size="lg"
                     className="w-full"
-                    disabled={submitState === "submitting"}
+                    disabled={submitState !== "idle"}
                   >
                     {submitState === "submitting" ? (
                       <>

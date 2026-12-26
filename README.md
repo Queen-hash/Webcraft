@@ -1,6 +1,6 @@
 # WebCraft
 
-Situs pemasaran jasa pembuatan website WebCraft, lengkap dengan tiga demo interaktif (Prima Properti, Ruang Rasa, dan Kendali), formulir pemesanan, serta halaman syarat dan kebijakan privasi.
+Situs pemasaran jasa pembuatan website WebCraft, lengkap dengan empat demo interaktif (Prima Properti, Ruang Rasa, Kendali, dan Lapis), formulir pemesanan, serta halaman syarat dan kebijakan privasi.
 
 ## Menjalankan secara lokal
 
@@ -33,8 +33,8 @@ npx playwright install chromium
 ## Struktur halaman
 
 - `/` - beranda: hero, tentang, layanan, proses, portofolio demo, komitmen, dan FAQ
-- `/demo` - etalase tiga demo dengan thumbnail, ringkasan fitur, dan CTA pemesanan
-- `/demo/property`, `/demo/cafe`, `/demo/saas` - demo interaktif, masing-masing memiliki bar keluar menuju `/demo` dan formulir pemesanan
+- `/demo` - etalase empat demo dengan thumbnail, ringkasan fitur, dan CTA pemesanan
+- `/demo/property`, `/demo/cafe`, `/demo/saas`, `/demo/katalog` - demo interaktif, masing-masing memiliki bar keluar menuju `/demo` dan formulir pemesanan
 - `/order` - formulir pemesanan yang mengirim lead ke API `/api/orders`
 - `/terms` dan `/privacy` - syarat dan ketentuan serta kebijakan privasi
 - `sitemap.xml` dan `robots.txt` dibuat dari metadata route di `src/app`
@@ -92,6 +92,8 @@ Skrip [Plausible](https://plausible.io) hanya dimuat bila `NEXT_PUBLIC_PLAUSIBLE
 3. Jalankan `npm run build`, lalu `npm run start -p 3000` di server Node.js, atau gunakan build otomatis platform.
 4. Pastikan situs dilayani lewat HTTPS dan domain final sesuai `NEXT_PUBLIC_SITE_URL` agar canonical, sitemap, metadata Open Graph, dan data terstruktur menunjuk ke alamat yang benar.
 5. Uji kirim formulir di produksi dan pastikan lead masuk ke webhook atau CRM tujuan.
+
+Deploy Netlify saat ini memakai `NEXT_PUBLIC_SITE_URL=https://webcrafting-id.netlify.app` dari `netlify.toml`. Jika domain kustom dipakai, ganti nilai tersebut ke domain final lalu deploy ulang.
 
 Pembatasan laju `/api/orders` bersifat in-memory per instance server. Untuk trafik produksi multi-instance, tambahkan rate limit bersama di depan aplikasi (API gateway, WAF, atau Upstash/Redis) bila diperlukan.
 

@@ -27,6 +27,12 @@ const demoCases = [
     service: "custom",
     hasWhatsApp: false,
   },
+  {
+    path: "/demo/katalog",
+    name: "Lapis",
+    service: "product-catalog",
+    hasWhatsApp: true,
+  },
 ] as const
 
 test("prelaunch route and waitlist API are removed", async ({ request }) => {
@@ -101,6 +107,47 @@ test("cafe reservation form opens a WebCraft WhatsApp message", async ({
   )
 })
 
+test("Lapis checkout opens a WebCraft WhatsApp message", async ({ page }) => {
+  await page.goto("/demo/katalog")
+
+  await page.getByRole("button", { name: "Lihat detail" }).first().click()
+  const detail = page.getByRole("dialog", { name: "Kaos Katun Berat" })
+  await expect(detail).toBeVisible()
+  await detail.getByRole("button", { name: "S", exact: true }).click()
+  await detail.getByRole("button", { name: "Putih tulang" }).click()
+  await detail.getByRole("button", { name: "Tambah ke keranjang" }).click()
+  await expect(
+    detail.getByText("Kaos Katun Berat ditambahkan ke keranjang.")
+  ).toBeVisible()
+  await detail.getByRole("button", { name: "Tutup detail produk" }).click()
+
+  await page.getByRole("button", { name: /Buka keranjang, 1 item/ }).click()
+  const cart = page.getByRole("dialog", { name: "Keranjang" })
+  const checkout = cart.getByRole("link", { name: "Pesan lewat WhatsApp" })
+  await expect(checkout).toBeVisible()
+  const href = (await checkout.getAttribute("href")) ?? ""
+  const message = waMessage(href)
+  expect(message.startsWith("Halo WebCraft")).toBe(true)
+  expect(message).toContain("Kaos Katun Berat")
+})
+
+test("Kendali sidebar close button is hidden on desktop and closes the mobile menu", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/demo/saas")
+  const sidebar = page.locator("#kd-sidebar")
+  const closeButton = page.locator("button.kd-sidebar-close")
+  await expect(closeButton).toBeHidden()
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("button", { name: "Buka menu navigasi" }).click()
+  await expect(sidebar).toHaveAttribute("data-open", "true")
+  await expect(closeButton).toBeVisible()
+  await closeButton.click()
+  await expect(sidebar).not.toHaveAttribute("data-open", "true")
+})
+
 test("Kendali primary button keeps contrast and role select is labelled", async ({
   page,
 }) => {
@@ -148,14 +195,19 @@ test("demo index shows preview images and a clear order CTA", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Tiga Demo yang Bisa Anda Buka",
+      name: "Empat Demo yang Bisa Anda Buka",
     })
   ).toBeVisible()
 
   const cards = page.locator('main a[href^="/demo/"]')
-  await expect(cards).toHaveCount(3)
+  await expect(cards).toHaveCount(4)
 
-  for (const href of ["/demo/property", "/demo/cafe", "/demo/saas"]) {
+  for (const href of [
+    "/demo/property",
+    "/demo/cafe",
+    "/demo/saas",
+    "/demo/katalog",
+  ]) {
     const card = page.locator(`main a[href="${href}"]`)
     await expect(card).toBeVisible()
     const image = card.locator("img")

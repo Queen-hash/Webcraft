@@ -14,8 +14,8 @@ const checks = [
   },
   {
     href: "/demo",
-    title: "Buka Tiga Demo",
-    body: "Coba langsung demo properti, kafe, dan SaaS di browser untuk menilai tampilan serta alurnya.",
+    title: "Buka Empat Demo",
+    body: "Coba langsung demo properti, kafe, SaaS, dan katalog di browser untuk menilai tampilan serta alurnya.",
     icon: MonitorPlay,
   },
   {

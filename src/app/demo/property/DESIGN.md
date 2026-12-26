@@ -38,7 +38,7 @@ Satu aplikasi Next.js, satu rute `/demo/property`, satu halaman dengan bagian ya
 - Berada di dalam root layout WebCraft yang memuat font Poppins dan Open Sans, ThemeProvider, Header, Footer, dan SkipLink.
 - Gambar Unsplash sudah diizinkan di `next.config.ts`, jadi tidak perlu mengubah config.
 - Teks UI berbahasa Indonesia dan tidak memakai em dash.
-- Nomor WhatsApp hanya `6285926512865`, pesan diawali `Halo Prima Properti`.
+- Nomor WhatsApp hanya `6285926512865`, pesan diawali `Halo WebCraft` dan menyebut demo Prima Properti.
 - Tidak ada commit, push, merge, atau perubahan file di luar folder target.
 
 ## Visual direction

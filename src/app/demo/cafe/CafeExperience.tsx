@@ -167,7 +167,7 @@ export function CafeExperience() {
       guests: String(data.get("guests") ?? ""),
     })
     window.open(url, "_blank", "noopener,noreferrer")
-    setStatus("Pesan reservasi dibuka di tab baru WhatsApp.")
+    setStatus("Pesan reservasi dibuka di tab baru WhatsApp WebCraft.")
   }
 
   return (
