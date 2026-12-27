@@ -17,7 +17,7 @@ const RINGKAS_FEATURE_COUNT = 5
 
 const sharedStandards = [
   "Hosting dan SSL 1 tahun",
-  "Dua putaran revisi desain",
+  "Revisi minor sesuai paket",
   "Garansi bug 30 hari",
   "Kode sumber setelah pelunasan",
   "Domain didaftarkan atas nama Anda",
@@ -35,6 +35,7 @@ export function Services({ items = services }: ServicesProps) {
   const uniformFeatureCount = featureCounts.every((count) => count === featureCounts[0])
     ? featureCounts[0]
     : null
+  const hasExpandableFeatures = featureCounts.some((count) => count > RINGKAS_FEATURE_COUNT)
 
   const changeDensity = (nextDensity: FeatureDensity) => {
     setDensity(nextDensity)
@@ -85,46 +86,48 @@ export function Services({ items = services }: ServicesProps) {
           style={revealDelay(160)}
           className="mb-10 flex flex-col items-center gap-3 sm:mb-12"
         >
-          <div
-            role="group"
-            aria-label="Tingkat detail fitur"
-            className="inline-flex items-center rounded-lg border border-border bg-muted/50 p-1"
-          >
-            <button
-              type="button"
-              aria-pressed={density === "ringkas"}
-              onClick={() => changeDensity("ringkas")}
-              className={cn(
-                "tap-target inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                density === "ringkas"
-                  ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
+          {hasExpandableFeatures ? (
+            <div
+              role="group"
+              aria-label="Tingkat detail fitur"
+              className="inline-flex items-center rounded-lg border border-border bg-muted/50 p-1"
             >
-              Ringkas
-            </button>
-            <button
-              type="button"
-              aria-pressed={density === "lengkap"}
-              onClick={() => changeDensity("lengkap")}
-              className={cn(
-                "tap-target relative inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                density === "lengkap"
-                  ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Lengkap
-              {uniformFeatureCount ? (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-3 right-0 whitespace-nowrap rounded-full border border-border bg-background px-1.5 text-[0.6875rem] font-semibold leading-4 text-muted-foreground shadow-sm"
-                >
-                  {uniformFeatureCount} fitur
-                </span>
-              ) : null}
-            </button>
-          </div>
+              <button
+                type="button"
+                aria-pressed={density === "ringkas"}
+                onClick={() => changeDensity("ringkas")}
+                className={cn(
+                  "tap-target inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  density === "ringkas"
+                    ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Ringkas
+              </button>
+              <button
+                type="button"
+                aria-pressed={density === "lengkap"}
+                onClick={() => changeDensity("lengkap")}
+                className={cn(
+                  "tap-target relative inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  density === "lengkap"
+                    ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Lengkap
+                {uniformFeatureCount ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-3 right-0 whitespace-nowrap rounded-full border border-border bg-background px-1.5 text-[0.6875rem] font-semibold leading-4 text-muted-foreground shadow-sm"
+                  >
+                    {uniformFeatureCount} fitur
+                  </span>
+                ) : null}
+              </button>
+            </div>
+          ) : null}
           <p className="max-w-xl text-center text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Pembayaran dua tahap: uang muka sebelum pengerjaan dan pelunasan sebelum peluncuran.
             Persentase tercantum di penawaran.
@@ -186,7 +189,7 @@ export function Services({ items = services }: ServicesProps) {
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                     {service.startsFrom
-                      ? "Harga awal, final sesuai lingkup"
+                      ? "Harga awal, final sesuai lingkup proyek"
                       : "Sekali bayar, sesuai lingkup paket"}
                   </p>
                   <p className="pricing-card__meta service-row__meta mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -268,6 +271,15 @@ export function Services({ items = services }: ServicesProps) {
             )
           })}
         </ul>
+
+        <p
+          data-scroll-reveal
+          style={revealDelay(200)}
+          className="mx-auto mt-6 max-w-4xl text-balance text-center text-xs leading-relaxed text-muted-foreground sm:text-sm"
+        >
+          Catatan: Seluruh paket sudah termasuk domain & hosting tahun pertama. Penambahan
+          fitur di luar lingkup paket dan revisi tambahan akan dikenakan biaya terpisah.
+        </p>
 
         <div
           data-scroll-reveal

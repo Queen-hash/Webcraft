@@ -2,6 +2,29 @@ import { expect, test, type Page } from "@playwright/test"
 
 const rows = (page: Page) => page.locator("#services [data-service-row]")
 
+const packageData = [
+  {
+    id: "landing-page",
+    price: "1.500.000",
+    timeline: "Estimasi 5–7 hari kerja",
+  },
+  {
+    id: "company-profile",
+    price: "2.500.000",
+    timeline: "Estimasi 7–14 hari kerja",
+  },
+  {
+    id: "product-catalog",
+    price: "4.500.000",
+    timeline: "Estimasi 14–21 hari kerja",
+  },
+  {
+    id: "custom",
+    price: "8.000.000",
+    timeline: "Estimasi sesuai lingkup",
+  },
+]
+
 async function openServices(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto("/")
@@ -16,18 +39,22 @@ test("services section lists four rows with price, timeline, and order link", as
 
   await expect(rows(page)).toHaveCount(4)
 
-  const ids = ["company-profile", "landing-page", "product-catalog", "custom"]
-  for (const id of ids) {
-    const row = page.locator(`#services [data-service-id="${id}"]`)
+  const order = await rows(page).evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("data-service-id"))
+  )
+  expect(order).toEqual(packageData.map((item) => item.id))
+
+  for (const item of packageData) {
+    const row = page.locator(`#services [data-service-id="${item.id}"]`)
     await expect(row).toBeVisible()
-    await expect(row.locator(".service-row__price")).toContainText("Rp")
-    await expect(row.locator(".service-row__meta")).toContainText("Estimasi")
-    await expect(row.locator(`a[href="/order?service=${id}"]`)).toBeVisible()
+    await expect(row.locator(".service-row__price")).toContainText(item.price)
+    await expect(row.locator(".service-row__meta")).toContainText(item.timeline)
+    await expect(row.locator(`a[href="/order?service=${item.id}"]`)).toBeVisible()
     await expect(row.locator('a[href^="https://wa.me/"]')).toBeVisible()
   }
 })
 
-test("no popular badge, no accordion, all features visible", async ({ page }) => {
+test("no popular badge, no accordion, all scope items visible", async ({ page }) => {
   await openServices(page, 1280)
 
   await expect(page.locator("#services").getByText("Cocok untuk memulai")).toHaveCount(0)
@@ -36,11 +63,10 @@ test("no popular badge, no accordion, all features visible", async ({ page }) =>
   ).toHaveCount(0)
   await expect(page.locator("#services").getByText("Lihat lainnya")).toHaveCount(0)
 
-  // Setiap baris menampilkan delapan fitur tanpa klik.
-  for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {
+  for (const { id } of packageData) {
     await expect(
       page.locator(`#services [data-service-id="${id}"] .service-row__feature`)
-    ).toHaveCount(8)
+    ).toHaveCount(5)
   }
 })
 
@@ -64,49 +90,23 @@ test.describe("mobile", () => {
   })
 })
 
-test("density toggle switches between five and all eight features", async ({ page }) => {
+test("density toggle is hidden when every package has five scope items", async ({
+  page,
+}) => {
   await openServices(page, 1280)
 
-  const ringkas = page.getByRole("button", { name: "Ringkas", exact: true })
-  const lengkap = page.getByRole("button", { name: "Lengkap", exact: true })
+  await expect(page.getByRole("button", { name: "Ringkas", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Lengkap", exact: true })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: /fitur lainnya/ })).toHaveCount(0)
 
-  await expect(lengkap).toHaveAttribute("aria-pressed", "true")
-  await expect(ringkas).toHaveAttribute("aria-pressed", "false")
-
-  await ringkas.click()
-  await expect(ringkas).toHaveAttribute("aria-pressed", "true")
-  await expect(lengkap).toHaveAttribute("aria-pressed", "false")
-
-  for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {
+  for (const { id } of packageData) {
     await expect(
       page.locator(`#services [data-service-id="${id}"] .pricing-card__feature`)
     ).toHaveCount(5)
   }
-
-  const firstCard = page.locator('#services [data-service-id="company-profile"]')
-  await firstCard.getByRole("button", { name: "+ 3 fitur lainnya" }).click()
-  await expect(firstCard.locator(".pricing-card__feature")).toHaveCount(8)
-  await expect(firstCard.getByRole("button", { name: "Tutup fitur" })).toHaveAttribute(
-    "aria-expanded",
-    "true"
-  )
-  await expect(
-    page.locator('#services [data-service-id="landing-page"] .pricing-card__feature')
-  ).toHaveCount(5)
-
-  await firstCard.getByRole("button", { name: "Tutup fitur" }).click()
-  await expect(firstCard.locator(".pricing-card__feature")).toHaveCount(5)
-
-  await lengkap.click()
-  for (const id of ["company-profile", "landing-page", "product-catalog", "custom"]) {
-    await expect(
-      page.locator(`#services [data-service-id="${id}"] .pricing-card__feature`)
-    ).toHaveCount(8)
-  }
-  await expect(page.getByRole("button", { name: /fitur lainnya/ })).toHaveCount(0)
 })
 
-test("pricing cards show sourced payment terms and highlight Custom without popularity claims", async ({
+test("pricing cards show sourced payment terms, scope note, and highlight Custom without popularity claims", async ({
   page,
 }) => {
   await openServices(page, 1280)
@@ -119,13 +119,20 @@ test("pricing cards show sourced payment terms and highlight Custom without popu
   ).toBeVisible()
 
   const custom = page.locator('#services [data-service-id="custom"]')
-  await expect(custom.locator(".pricing-card__price")).toContainText("12.000.000")
+  await expect(custom.locator(".pricing-card__price")).toContainText("8.000.000")
   await expect(custom.getByText("Mulai dari", { exact: true })).toBeVisible()
-  await expect(custom.getByText("Harga awal, final sesuai lingkup")).toBeVisible()
+  await expect(custom.getByText("Harga awal, final sesuai lingkup proyek")).toBeVisible()
+  await expect(custom.getByText("Sekali bayar, sesuai lingkup paket")).toHaveCount(0)
+
+  await expect(
+    page.locator("#services").getByText(
+      "Catatan: Seluruh paket sudah termasuk domain & hosting tahun pertama. Penambahan fitur di luar lingkup paket dan revisi tambahan akan dikenakan biaya terpisah."
+    )
+  ).toBeVisible()
 
   const strip = page.locator("#services").getByText("Berlaku untuk semua paket").locator("..")
   await expect(strip.getByText("Hosting dan SSL 1 tahun", { exact: true })).toBeVisible()
-  await expect(strip.getByText("Dua putaran revisi desain", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Revisi minor sesuai paket", { exact: true })).toBeVisible()
   await expect(strip.getByText("Garansi bug 30 hari", { exact: true })).toBeVisible()
   await expect(strip.getByText("Kode sumber setelah pelunasan", { exact: true })).toBeVisible()
   await expect(strip.getByText("Domain didaftarkan atas nama Anda", { exact: true })).toBeVisible()

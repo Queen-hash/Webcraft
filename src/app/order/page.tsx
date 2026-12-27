@@ -52,7 +52,7 @@ export default function OrderPage() {
   const reducedMotion = useReducedMotion()
 
   const service = useMemo(
-    () => services.find((s) => s.id === serviceId) ?? services[1],
+    () => services.find((s) => s.id === serviceId) ?? services[0],
     [serviceId]
   )
   const hasDiscount = service.originalPrice > service.price
