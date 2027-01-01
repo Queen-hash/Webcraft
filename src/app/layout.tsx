@@ -30,14 +30,14 @@ export const metadata: Metadata = {
     default: "WebCraft - Jasa Pembuatan Website Indonesia",
     template: "%s | WebCraft",
   },
-  description: "Jasa pembuatan website company profile, landing page, katalog produk, dan pengembangan khusus. Desain khusus, responsif, terintegrasi WhatsApp, dan SEO dasar. Konsultasi gratis.",
+  description: `${siteConfig.description} Konsultasi gratis.`,
   keywords: [
     "jasa pembuatan website",
     "website company profile",
     "landing page",
     "katalog produk online",
-    "web development indonesia",
-    "website murah jakarta",
+    "pengembangan website",
+    "jasa pembuatan website jakarta",
     "jasa website profesional",
   ],
   authors: [{ name: "WebCraft" }],
@@ -50,13 +50,13 @@ export const metadata: Metadata = {
     url: siteConfig.url,
     siteName: siteConfig.name,
     title: "WebCraft - Jasa Pembuatan Website Indonesia",
-    description: "Jasa pembuatan website company profile, landing page, katalog produk, dan pengembangan khusus. Desain khusus, responsif, dan terintegrasi WhatsApp.",
+    description: siteConfig.description,
     images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "WebCraft - Jasa Pembuatan Website",
-    description: "Jasa pembuatan website company profile, landing page, katalog produk, dan pengembangan khusus.",
+    description: siteConfig.description,
     images: defaultTwitterImages,
   },
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -139,15 +139,15 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://wa.me" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
         />
         <noscript>
-          <style>{`[data-reveal-root] [data-scroll-reveal], [data-reveal-root] [data-reveal-line] { opacity: 1 !important; transform: none !important; } .process-progress { transform: scaleY(1) !important; }`}</style>
+          <style>{`[data-reveal-root] [data-scroll-reveal], [data-reveal-root] [data-reveal-line] { opacity: 1 !important; transform: none !important; }`}</style>
         </noscript>
       </head>
       <body className="min-h-full flex flex-col">

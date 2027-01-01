@@ -436,95 +436,48 @@
   }
 }
 
-/* Proses kerja: papan catatan dengan garis buku dan kartu berpin yang
-   tersambung putus-putus. Garis kertas adalah bagian dari metafora catatan
-   proses, bukan tekstur latar umum. */
+/* Proses kerja: kartu datar yang mengikuti gaya kartu layanan, dengan garis
+   penghubung putus-putus di desktop untuk menunjukkan urutan langkah. */
 .process-board {
-  --process-line: color-mix(in srgb, var(--color-foreground) 22%, transparent);
-  --process-rule: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-}
-
-.process-paper {
-  background-image: linear-gradient(to bottom, var(--process-rule) 1px, transparent 1px);
-  background-size: 100% 32px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  --process-line: color-mix(in srgb, var(--color-foreground) 18%, transparent);
 }
 
 .process-connector {
   fill: none;
   stroke: var(--process-line);
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 6 8;
+  stroke-dasharray: 5 7;
 }
 
 .process-card {
-  --process-tone: var(--color-accent);
-  --process-tone-soft: color-mix(in srgb, var(--color-accent) 10%, var(--color-card));
-  --process-tone-line: color-mix(in srgb, var(--color-accent) 26%, var(--color-card));
-  position: relative;
-  box-shadow:
-    0 20px 36px -26px rgb(15 23 42 / 0.35),
-    0 2px 8px -3px rgb(15 23 42 / 0.1);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   transition:
-    scale 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
     box-shadow 280ms ease;
 }
 
-.process-card[data-tone="ink"] {
-  --process-tone: var(--color-primary);
-  --process-tone-soft: color-mix(in srgb, var(--color-primary) 9%, var(--color-card));
-  --process-tone-line: color-mix(in srgb, var(--color-primary) 24%, var(--color-card));
-}
-
 .dark .process-card {
-  box-shadow:
-    0 24px 44px -26px rgb(0 0 0 / 0.9),
-    0 2px 10px -4px rgb(0 0 0 / 0.55);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
-.process-panel {
-  background-color: var(--process-tone-soft);
-  border-color: var(--process-tone-line);
-}
-
-.process-pin,
 .process-number {
-  color: var(--process-tone);
-}
-
-.process-pin {
-  filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.18));
-}
-
-.process-details {
-  border-color: var(--process-tone-line);
+  color: var(--color-accent);
 }
 
 .process-bullet {
-  background-color: var(--process-tone);
+  background-color: var(--color-accent);
 }
 
 @media (hover: hover) {
   .process-card:hover {
-    z-index: 20;
-    scale: 1.018;
-    box-shadow:
-      0 26px 48px -26px rgb(15 23 42 / 0.42),
-      0 4px 12px -4px rgb(15 23 42 / 0.12);
+    border-color: color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+    box-shadow: 0 16px 32px -24px rgb(15 23 42 / 0.35);
   }
 
   .dark .process-card:hover {
-    box-shadow:
-      0 28px 52px -26px rgb(0 0 0 / 0.95),
-      0 4px 14px -4px rgb(0 0 0 / 0.6);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .process-card:hover {
-    scale: none;
+    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+    box-shadow: 0 16px 32px -24px rgb(0 0 0 / 0.8);
   }
 }
 
@@ -559,8 +512,14 @@
 @media (max-width: 640px) {
   .portfolio-marquee {
     cursor: default;
-    -webkit-mask-image: none;
-    mask-image: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 8%,
+      #000 92%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, transparent 0, #000 8%, #000 92%, transparent 100%);
   }
 }
 
@@ -628,8 +587,7 @@ html[data-theme-transition] *::after {
    sama. Panel setinggi viewport (+2rem yang terselip di bawah lengkung main).
    --------------------------------------------------------------------------- */
 .webcraft-footer-panel {
-  min-height: 100vh;
-  min-height: calc(100svh + 2rem);
+  min-height: 0;
 }
 
 .webcraft-footer-aurora {
@@ -798,6 +756,21 @@ html[data-theme-transition] *::after {
   .webcraft-footer-marquee-track,
   .webcraft-footer-heart {
     animation: none !important;
+  }
+}
+
+@media print {
+  [data-reveal-root] [data-scroll-reveal],
+  [data-reveal-root] [data-reveal-line],
+  .hero-word,
+  footer * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .process-progress {
+    transform: scaleY(1) !important;
   }
 }
 

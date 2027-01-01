@@ -26,6 +26,15 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !isCI,
     timeout: 120_000,
-    env: { LEADS_DATA_DIR: ".data/test" },
+    env: {
+      LEADS_DATA_DIR: ".data/test",
+      LEADS_WEBHOOK_URL: "",
+      LEADS_WEBHOOK_SECRET: "",
+      RESEND_API_KEY: "",
+      LEADS_FROM_EMAIL: "",
+      LEADS_NOTIFY_EMAIL: "",
+      UPSTASH_REDIS_REST_URL: "",
+      UPSTASH_REDIS_REST_TOKEN: "",
+    },
   },
 })

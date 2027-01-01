@@ -89,11 +89,11 @@ export default function DemoPage() {
             Kembali ke beranda
           </Link>
           <h1 className="text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Empat Demo yang Bisa Anda Buka
+            Empat Demo yang Bisa Anda Coba
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Semua demo di bawah ini berjalan penuh dan bisa dipakai tanpa mendaftar. Lihat
-            pratinjaunya, buka halaman demo, lalu pilih yang paling dekat dengan kebutuhan Anda.
+            pratinjaunya, buka halaman demo, lalu pilih yang paling sesuai dengan kebutuhan Anda.
           </p>
         </header>
 
@@ -109,7 +109,7 @@ export default function DemoPage() {
                   src={demo.image}
                   alt={demo.imageAlt}
                   fill
-                  sizes="(min-width: 768px) 33vw, 100vw"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 100vw"
                   className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none"
                 />
               </div>
@@ -134,7 +134,7 @@ export default function DemoPage() {
                     </li>
                   ))}
                 </ul>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-foreground">
                   Buka demo
                   <ArrowRight
                     className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
@@ -168,10 +168,10 @@ export default function DemoPage() {
                 href="/order"
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-on-primary px-5 py-3 text-sm font-semibold text-primary transition-colors hover:bg-on-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
               >
-                Mulai pemesanan
+                Minta Penawaran
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link
+              <a
                 href={consultationLink}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -179,7 +179,7 @@ export default function DemoPage() {
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 Konsultasi via WhatsApp
-              </Link>
+              </a>
             </div>
           </div>
         </section>

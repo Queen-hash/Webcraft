@@ -1,6 +1,9 @@
 import { ImageResponse } from "next/og"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { siteConfig } from "@/lib/site"
+
+const siteHost = new URL(siteConfig.url).host
 
 const logoSrc = `data:image/png;base64,${readFileSync(
   join(process.cwd(), "public/images/logo-mark-light.png")
@@ -44,7 +47,7 @@ export default function OpengraphImage() {
             <span style={{ fontSize: 32, fontWeight: 700, color: "#f8fafc" }}>
               WebCraft
             </span>
-            <span style={{ fontSize: 20, color: "#94a3b8" }}>webcraft.id</span>
+            <span style={{ fontSize: 20, color: "#94a3b8" }}>{siteHost}</span>
           </div>
         </div>
 

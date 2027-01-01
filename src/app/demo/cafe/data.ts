@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site"
+
 export interface MenuItem {
   name: string
   description: string
@@ -20,8 +22,7 @@ export interface GalleryPhoto {
   caption: string
 }
 
-const photo = (id: string, width = 1200) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=80`
+const photo = (id: string) => `/images/demo/${id}.jpg`
 
 export const menuCategories: MenuCategory[] = [
   {
@@ -29,7 +30,7 @@ export const menuCategories: MenuCategory[] = [
     label: "Dari dapur",
     note: "Dimasak setelah dipesan. Porsi rumahan, bukan porsi pamer.",
     caption: "Nasi, lauk, dan sayur yang disiapkan pagi itu.",
-    image: photo("photo-1504674900247-0877df9cc836", 1000),
+    image: photo("photo-1504674900247-0877df9cc836"),
     imageAlt: "Aneka hidangan rumahan di atas meja kayu",
     items: [
       {
@@ -69,7 +70,7 @@ export const menuCategories: MenuCategory[] = [
     label: "Kopi & minuman",
     note: "Kopi diseduh satu per satu. Bisa tanpa gula, tinggal bilang.",
     caption: "Kopi susu gula aren, diseduh setelah pesanan masuk.",
-    image: photo("photo-1495474472287-4d71bcdd2085", 1000),
+    image: photo("photo-1495474472287-4d71bcdd2085"),
     imageAlt: "Secangkir kopi di atas meja kayu",
     items: [
       {
@@ -109,7 +110,7 @@ export const menuCategories: MenuCategory[] = [
     label: "Roti & manis",
     note: "Untuk teman kopi sore, atau penutup setelah makan.",
     caption: "Roti dan kue kecil, dibuat di dapur yang sama.",
-    image: photo("photo-1509440159596-0249088772ff", 1000),
+    image: photo("photo-1509440159596-0249088772ff"),
     imageAlt: "Roti dan pastry di atas meja",
     items: [
       {
@@ -148,22 +149,22 @@ export const menuCategories: MenuCategory[] = [
 
 export const gallery: GalleryPhoto[] = [
   {
-    src: photo("photo-1521017432531-fbd92d768814", 1000),
+    src: photo("photo-1521017432531-fbd92d768814"),
     alt: "Meja panjang dan kursi kayu di dalam kafe",
     caption: "Meja panjang untuk makan bersama.",
   },
   {
-    src: photo("photo-1414235077428-338989a2e8c0", 1000),
+    src: photo("photo-1414235077428-338989a2e8c0"),
     alt: "Interior restoran dengan lampu hangat",
     caption: "Cahaya sore di ruang utama.",
   },
   {
-    src: photo("photo-1466978913421-dad2ebd01d17", 1000),
+    src: photo("photo-1466978913421-dad2ebd01d17"),
     alt: "Bar kopi dengan mesin espresso",
     caption: "Bar kopi, tempat pesanan diseduh.",
   },
   {
-    src: photo("photo-1559339352-11d035aa65de", 1000),
+    src: photo("photo-1559339352-11d035aa65de"),
     alt: "Meja makan yang sudah ditata untuk tamu",
     caption: "Meja yang disiapkan sebelum tamu datang.",
   },
@@ -187,10 +188,8 @@ export const mapEmbedSrc = `https://www.google.com/maps?q=${mapQuery}&z=16&outpu
 
 export const mapsLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`
 
-const whatsappNumber = "6285926512865"
-
 const whatsappLink = (message: string) =>
-  `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+  `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`
 
 export const deliveryLink = whatsappLink(
   "Halo WebCraft, saya ingin pesan antar dari demo Ruang Rasa. Boleh dibantu menu yang tersedia hari ini?"

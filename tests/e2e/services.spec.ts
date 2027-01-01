@@ -126,14 +126,14 @@ test("pricing cards show sourced payment terms, scope note, and highlight Custom
 
   await expect(
     page.locator("#services").getByText(
-      "Catatan: Seluruh paket sudah termasuk domain & hosting tahun pertama. Penambahan fitur di luar lingkup paket dan revisi tambahan akan dikenakan biaya terpisah."
+      "Catatan: Seluruh paket sudah termasuk hosting dan SSL tahun pertama. Domain didaftarkan atas nama Anda dengan biaya yang tercantum di penawaran. Fitur di luar lingkup paket dikenakan biaya tambahan sesuai penawaran."
     )
   ).toBeVisible()
 
   const strip = page.locator("#services").getByText("Berlaku untuk semua paket").locator("..")
   await expect(strip.getByText("Hosting dan SSL 1 tahun", { exact: true })).toBeVisible()
-  await expect(strip.getByText("Revisi minor sesuai paket", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Dua putaran revisi desain", { exact: true })).toBeVisible()
   await expect(strip.getByText("Garansi bug 30 hari", { exact: true })).toBeVisible()
   await expect(strip.getByText("Kode sumber setelah pelunasan", { exact: true })).toBeVisible()
-  await expect(strip.getByText("Domain didaftarkan atas nama Anda", { exact: true })).toBeVisible()
+  await expect(strip.getByText("Domain didaftarkan atas nama Anda dengan biaya terpisah", { exact: true })).toBeVisible()
 })

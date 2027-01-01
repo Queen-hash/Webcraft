@@ -3,14 +3,14 @@ import { siteConfig } from "@/lib/site"
 import { defaultOgImage, defaultTwitterImages } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: "Form Pemesanan Website",
+  title: "Minta Penawaran Website",
   description:
-    "Isi formulir pemesanan website WebCraft: pilih layanan, jelaskan kebutuhan, lalu tim kami menghubungi Anda lewat WhatsApp.",
+    "Isi formulir permintaan penawaran website WebCraft: pilih layanan, jelaskan kebutuhan, lalu kami menghubungi Anda lewat WhatsApp pada hari kerja.",
   alternates: { canonical: "/order" },
   openGraph: {
-    title: "Form Pemesanan Website | WebCraft",
+    title: "Minta Penawaran Website | WebCraft",
     description:
-      "Pilih layanan, jelaskan kebutuhan website Anda, dan tim WebCraft menghubungi Anda lewat WhatsApp.",
+      "Pilih layanan, jelaskan kebutuhan website Anda, dan kami menghubungi Anda lewat WhatsApp.",
     url: "/order",
     type: "website",
     locale: "id_ID",
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Form Pemesanan Website | WebCraft",
+    title: "Minta Penawaran Website | WebCraft",
     description:
-      "Pilih layanan, jelaskan kebutuhan website Anda, dan tim WebCraft menghubungi Anda lewat WhatsApp.",
+      "Pilih layanan, jelaskan kebutuhan website Anda, dan kami menghubungi Anda lewat WhatsApp.",
     images: defaultTwitterImages,
   },
 }

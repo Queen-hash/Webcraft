@@ -54,7 +54,7 @@ for (const demo of demoCases) {
       page.getByRole("link", { name: "Lihat semua demo" })
     ).toHaveAttribute("href", "/demo")
     await expect(
-      page.getByRole("link", { name: "Konsultasi website ini" })
+      page.getByRole("link", { name: "Minta Penawaran" })
     ).toHaveAttribute("href", `/order?service=${demo.service}`)
 
     if (!demo.hasWhatsApp) return
@@ -121,7 +121,7 @@ test("Lapis checkout opens a WebCraft WhatsApp message", async ({ page }) => {
   ).toBeVisible()
   await detail.getByRole("button", { name: "Tutup detail produk" }).click()
 
-  await page.getByRole("button", { name: /Buka keranjang, 1 item/ }).click()
+  await page.getByRole("button", { name: /Keranjang, buka \(1 item\)/ }).click()
   const cart = page.getByRole("dialog", { name: "Keranjang" })
   const checkout = cart.getByRole("link", { name: "Pesan lewat WhatsApp" })
   await expect(checkout).toBeVisible()
@@ -195,7 +195,7 @@ test("demo index shows preview images and a clear order CTA", async ({
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Empat Demo yang Bisa Anda Buka",
+      name: "Empat Demo yang Bisa Anda Coba",
     })
   ).toBeVisible()
 
@@ -243,7 +243,7 @@ test("demo index exposes its own social metadata and image", async ({
 })
 
 for (const [path, title] of [
-  ["/order", "Form Pemesanan Website | WebCraft"],
+  ["/order", "Minta Penawaran Website | WebCraft"],
   ["/terms", "Syarat dan Ketentuan | WebCraft"],
   ["/privacy", "Kebijakan Privasi | WebCraft"],
 ] as const) {

@@ -1,5 +1,8 @@
 import { services } from "@/data/services"
 
+export const PRIVACY_POLICY_VERSION = "2027-01-01"
+export const TERMS_VERSION = "2026-12-13"
+
 export const TIMELINE_OPTIONS = ["asap", "1-2-weeks", "1-month", "flexible"] as const
 export type Timeline = (typeof TIMELINE_OPTIONS)[number]
 
@@ -19,6 +22,8 @@ export interface LeadDraft {
   description: string
   timeline: Timeline
   consent: boolean
+  /** Optional client-generated key used to prevent duplicate submissions. */
+  requestId?: string
   /** Honeypot. Real visitors never fill this. */
   website: string
 }
@@ -30,6 +35,9 @@ export type ValidationResult =
   | { ok: false; errors: LeadErrors }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+const PHONE_CHARS_PATTERN = /^[+()\d\s-]+$/
+const REQUEST_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : ""
@@ -48,6 +56,7 @@ export function validateLead(payload: unknown): ValidationResult {
     description: asString(data.description),
     timeline: asString(data.timeline) as Timeline,
     consent: data.consent === true,
+    requestId: asString(data.requestId) || undefined,
     website: asString(data.website),
   }
 
@@ -63,7 +72,11 @@ export function validateLead(payload: unknown): ValidationResult {
     errors.email = "Alamat email tidak valid."
   }
   const phoneDigits = value.phone.replace(/\D/g, "")
-  if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+  if (
+    !PHONE_CHARS_PATTERN.test(value.phone) ||
+    phoneDigits.length < 8 ||
+    phoneDigits.length > 15
+  ) {
     errors.phone = "Nomor WhatsApp tidak valid."
   }
   if (value.company.length > 120) {
@@ -77,6 +90,9 @@ export function validateLead(payload: unknown): ValidationResult {
   }
   if (!value.consent) {
     errors.consent = "Persetujuan pemrosesan data wajib dicentang."
+  }
+  if (value.requestId && !REQUEST_ID_PATTERN.test(value.requestId)) {
+    errors.requestId = "ID permintaan tidak valid."
   }
 
   return Object.keys(errors).length === 0

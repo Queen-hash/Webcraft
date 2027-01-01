@@ -7,21 +7,21 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { ArrowRight, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { siteConfig } from "@/lib/site"
 
 gsap.registerPlugin(ScrollTrigger)
 
 const proofPoints = [
   { term: "4 demo", detail: "Bisa Anda coba sekarang" },
   { term: "Garansi bug", detail: "30 hari setelah peluncuran" },
-  { term: "Kode sumber", detail: "Milik Anda setelah lunas" },
+  { term: "Kode sumber", detail: "Milik Anda setelah pelunasan" },
 ]
 
-const lightTrails = ["10%", "30%", "50%", "70%", "90%"]
+const lightTrails = ["16%", "50%", "84%"]
 
 const heroWords = [
   { text: "Website" },
-  { text: "yang" },
-  { text: "Bekerja", accent: true },
+  { text: "Profesional", accent: true },
   { text: "untuk" },
   { text: "Bisnis" },
   { text: "Anda" },
@@ -38,15 +38,18 @@ export function Hero() {
       const hero = heroRef.current!
       const items = hero.querySelectorAll("[data-hero-item]")
 
-      gsap.set(items, { opacity: 0, y: 16 })
-      gsap.to(items, {
-        opacity: 1,
-        y: 0,
-        duration: 0.5,
-        stagger: 0.08,
-        ease: "power2.out",
-        delay: 0.05,
-      })
+      // Keep above-the-fold SSR copy visible from first paint to avoid hydration flash / LCP delay.
+      gsap.fromTo(
+        items,
+        { y: 12 },
+        {
+          y: 0,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: "power2.out",
+          clearProps: "transform",
+        }
+      )
 
       gsap.to(hero.querySelector("[data-parallax-lines]"), {
         yPercent: 8,
@@ -130,8 +133,9 @@ export function Hero() {
               data-hero-item
               className="mx-auto mb-8 max-w-2xl text-base leading-relaxed text-muted-foreground sm:mb-10 sm:text-lg"
             >
-              Kami membangun company profile, landing page, dan katalog produk yang responsif di HP
-              dan langsung terhubung WhatsApp. Estimasi pengerjaan disepakati sebelum proyek dimulai.
+              Kami membangun company profile, landing page, katalog produk, dan pengembangan khusus
+              yang responsif di HP serta terhubung ke WhatsApp. Estimasi waktu dan biaya disepakati
+              sebelum proyek dimulai.
             </p>
           </div>
 
@@ -141,18 +145,20 @@ export function Hero() {
           >
             <Button asChild size="xl" className="w-full sm:w-auto">
               <Link href="/order">
-                Mulai Pembuatan Website
+                Minta Penawaran
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="xl" className="w-full sm:w-auto">
               <a
-                href="https://wa.me/6285926512865?text=Halo%20WebCraft%2C%20saya%20mau%20konsultasi%20membuat%20website"
+                href={`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(
+                  "Halo WebCraft, saya mau konsultasi membuat website"
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <MessageSquare className="h-5 w-5" aria-hidden="true" />
-                Chat WhatsApp
+                Konsultasi via WhatsApp
               </a>
             </Button>
           </div>

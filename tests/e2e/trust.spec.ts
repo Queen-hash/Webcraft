@@ -11,13 +11,13 @@ test("about section states the work and links to services and demos", async ({
   await expect(
     about.getByRole("heading", {
       level: 2,
-      name: "Punya Rumah Sendiri di Internet",
+      name: "Aset Digital Milik Anda Sendiri",
     })
   ).toBeVisible()
   await expect(
     about.getByRole("link", { name: "Layanan & Harga" })
   ).toHaveAttribute("href", "#services")
-  const demoLink = about.getByRole("link", { name: "Buka Empat Demo" })
+  const demoLink = about.getByRole("link", { name: "Lihat Empat Demo" })
   await expect(demoLink).toHaveAttribute("href", "/demo")
   await expect(demoLink).toContainText("katalog")
   await expect(
@@ -42,7 +42,7 @@ test("demo index lists the four working demos", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Empat Demo yang Bisa Anda Buka",
+      name: "Empat Demo yang Bisa Anda Coba",
     })
   ).toBeVisible()
 
@@ -83,10 +83,10 @@ test("footer exposes direct contact links without a separate CTA section", async
 
   const footer = page.getByRole("contentinfo")
   await expect(
-    footer.getByRole("link", { name: "Pesan Sekarang" })
+    footer.getByRole("link", { name: "Minta Penawaran" })
   ).toHaveAttribute("href", "/order")
   await expect(
-    footer.getByRole("link", { name: "Chat WhatsApp" })
+    footer.getByRole("link", { name: "Konsultasi via WhatsApp" })
   ).toHaveAttribute("href", /^https:\/\/wa\.me\/6285926512865/)
   await expect(
     footer.getByRole("link", { name: "hello@webcraft.id" })

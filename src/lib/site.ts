@@ -13,7 +13,7 @@ export const siteConfig = {
   city: "Jakarta",
   countryCode: "ID",
   description:
-    "Jasa pembuatan website company profile, landing page, katalog produk, dan pengembangan khusus. Desain khusus, responsif, terintegrasi WhatsApp, dan SEO dasar.",
+    "Jasa pembuatan website company profile, landing page, katalog produk, dan pengembangan khusus untuk bisnis di Indonesia. Desain responsif, terhubung WhatsApp, dan SEO dasar.",
 } as const
 
 export function absoluteUrl(path = "/"): string {

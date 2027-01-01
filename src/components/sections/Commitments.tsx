@@ -12,12 +12,12 @@ const commitments = [
   {
     id: "02",
     title: "Dua putaran revisi desain",
-    body: "Setiap halaman mendapat dua putaran revisi desain. Revisi teks, warna, atau jarak setelah desain disetujui tidak dihitung. Perubahan arah atau fitur baru masuk sebagai pekerjaan tambahan, dan biayanya kami beri tahu sebelum dikerjakan.",
+    body: "Setiap halaman mendapat dua putaran revisi desain. Revisi teks, warna, atau jarak setelah desain disetujui tidak dihitung. Perubahan arah atau fitur baru masuk sebagai pekerjaan tambahan, dan biayanya kami sampaikan sebelum dikerjakan.",
   },
   {
     id: "03",
     title: "Garansi bug 30 hari",
-    body: "Bug pada fitur yang disepakati kami perbaiki tanpa biaya sampai 30 hari setelah peluncuran. Fitur baru, perubahan konten, dan gangguan dari hosting atau layanan pihak ketiga tidak termasuk.",
+    body: "Bug pada fitur yang disepakati kami perbaiki tanpa biaya sampai 30 hari kalender setelah peluncuran. Fitur baru, perubahan konten, dan gangguan dari hosting atau layanan pihak ketiga tidak termasuk.",
   },
   {
     id: "04",
@@ -51,14 +51,14 @@ export function Commitments() {
               style={revealDelay(60)}
               className="text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
             >
-              Janji yang Bisa Anda Tagih
+              Komitmen yang Bisa Anda Periksa
             </h2>
             <p
               data-scroll-reveal
               style={revealDelay(120)}
               className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg"
             >
-              Kami belum punya klien berbayar. Kelima poin berikut juga tercantum di halaman syarat, jadi Anda bisa memeriksanya sebelum membayar.
+              Kelima poin berikut juga tercantum di halaman syarat, jadi Anda bisa memeriksanya sebelum membayar.
             </p>
             <Link
               href="/terms"

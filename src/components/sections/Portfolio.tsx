@@ -123,11 +123,33 @@ export function Portfolio() {
     let focused = false
     let touching = false
     let dragging = false
+    let inView = true
+    let pageHidden = typeof document !== "undefined" ? document.hidden : false
     let dragPointerId: number | null = null
     let dragStartX = 0
     let dragStartLeft = 0
     let suppressClick = false
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
+
+    const autoScrollEnabled =
+      !reducedMotion && !window.matchMedia("(max-width: 640px)").matches
+
+    const shouldTick = () =>
+      autoScrollEnabled &&
+      inView &&
+      !pageHidden &&
+      !hovered &&
+      !focused &&
+      !touching &&
+      !dragging &&
+      loopWidth > 0
+
+    const stopLoop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+    }
 
     const measure = () => {
       const first = track.children[0] as HTMLElement | undefined
@@ -136,33 +158,51 @@ export function Portfolio() {
     }
 
     const tick = (now: number) => {
+      frame = 0
+      if (!shouldTick()) return
+
       const elapsed = Math.min(now - lastTime, 64)
       lastTime = now
       const actual = carousel.scrollLeft
 
-      if (!hovered && !focused && !touching && !dragging && loopWidth > 0) {
-        if (Math.abs(actual - position) > 1.5) position = actual
-        position += (loopWidth / AUTO_SCROLL_LOOP_MS) * elapsed
-        while (position >= loopWidth) position -= loopWidth
-        carousel.scrollLeft = position
-      } else {
-        position = actual
-      }
+      if (Math.abs(actual - position) > 1.5) position = actual
+      position += (loopWidth / AUTO_SCROLL_LOOP_MS) * elapsed
+      while (position >= loopWidth) position -= loopWidth
+      carousel.scrollLeft = position
 
       frame = requestAnimationFrame(tick)
     }
 
+    const syncLoop = () => {
+      if (!shouldTick()) {
+        stopLoop()
+        return
+      }
+      if (!frame) {
+        position = carousel.scrollLeft
+        lastTime = performance.now()
+        frame = requestAnimationFrame(tick)
+      }
+    }
+
     const handlePointerEnter = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") hovered = true
+      if (event.pointerType === "mouse") {
+        hovered = true
+        syncLoop()
+      }
     }
 
     const handlePointerLeave = (event: PointerEvent) => {
-      if (event.pointerType === "mouse") hovered = false
+      if (event.pointerType === "mouse") {
+        hovered = false
+        syncLoop()
+      }
     }
 
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse") {
         hovered = true
+        syncLoop()
         if (event.button !== 0) return
         dragPointerId = event.pointerId
         dragStartX = event.clientX
@@ -172,6 +212,7 @@ export function Portfolio() {
 
       touching = true
       if (resumeTimer) clearTimeout(resumeTimer)
+      syncLoop()
     }
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -181,6 +222,7 @@ export function Portfolio() {
       if (!dragging && Math.abs(deltaX) > DRAG_THRESHOLD_PX) {
         dragging = true
         carousel.dataset.dragging = "true"
+        syncLoop()
         if (!carousel.hasPointerCapture(event.pointerId)) {
           carousel.setPointerCapture(event.pointerId)
         }
@@ -207,6 +249,7 @@ export function Portfolio() {
             suppressClick = false
           }, 0)
         }
+        syncLoop()
       }
 
       if (event.pointerType !== "mouse") {
@@ -214,6 +257,7 @@ export function Portfolio() {
         resumeTimer = setTimeout(() => {
           touching = false
           resumeTimer = undefined
+          syncLoop()
         }, TOUCH_RESUME_DELAY_MS)
       }
     }
@@ -231,24 +275,48 @@ export function Portfolio() {
 
     const handleFocusIn = () => {
       focused = true
+      syncLoop()
     }
 
     const handleFocusOut = (event: FocusEvent) => {
-      if (!carousel.contains(event.relatedTarget as Node | null)) focused = false
+      if (!carousel.contains(event.relatedTarget as Node | null)) {
+        focused = false
+        syncLoop()
+      }
     }
 
     const handleDragStart = (event: DragEvent) => {
       event.preventDefault()
     }
 
-    const resizeObserver =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
+    const handleVisibilityChange = () => {
+      pageHidden = document.hidden
+      syncLoop()
+    }
 
-    if (!reducedMotion) {
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {
+        measure()
+        syncLoop()
+      })
+    const intersectionObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              inView = entries.some((entry) => entry.isIntersecting)
+              syncLoop()
+            },
+            { threshold: 0.05 }
+          )
+
+    if (autoScrollEnabled) {
       measure()
       resizeObserver?.observe(track)
+      intersectionObserver?.observe(carousel)
       window.addEventListener("resize", measure)
-      frame = requestAnimationFrame(tick)
+      document.addEventListener("visibilitychange", handleVisibilityChange)
+      syncLoop()
     }
 
     carousel.addEventListener("pointerenter", handlePointerEnter)
@@ -263,11 +331,13 @@ export function Portfolio() {
     carousel.addEventListener("focusout", handleFocusOut)
 
     return () => {
-      cancelAnimationFrame(frame)
+      stopLoop()
       if (resumeTimer) clearTimeout(resumeTimer)
       resizeObserver?.disconnect()
+      intersectionObserver?.disconnect()
       delete carousel.dataset.dragging
       window.removeEventListener("resize", measure)
+      document.removeEventListener("visibilitychange", handleVisibilityChange)
       carousel.removeEventListener("pointerenter", handlePointerEnter)
       carousel.removeEventListener("pointerleave", handlePointerLeave)
       carousel.removeEventListener("pointerdown", handlePointerDown)

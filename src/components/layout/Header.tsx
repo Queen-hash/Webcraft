@@ -22,10 +22,12 @@ const navItems = [
   { href: "#process", label: "Proses" },
   { href: "#portfolio", label: "Contoh Website" },
   { href: "#commitments", label: "Komitmen" },
+  { href: "#faq", label: "FAQ" },
 ]
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false)
+  const [activeSection, setActiveSection] = useState("")
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [theme, toggleTheme] = useTheme()
   const reducedMotion = useReducedMotion()
@@ -37,6 +39,24 @@ export function Header() {
     window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
+
+  useEffect(() => {
+    if (pathname !== "/") return
+
+    const sectionIds = navItems.map((item) => item.href.slice(1))
+    const handleScroll = () => {
+      let current = ""
+      for (const id of sectionIds) {
+        const section = document.getElementById(id)
+        if (section && section.getBoundingClientRect().top <= 200) current = `#${id}`
+      }
+      setActiveSection(current)
+    }
+
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [pathname])
 
   const onSectionClick = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
     setMobileMenuOpen(false)
@@ -84,17 +104,27 @@ export function Header() {
             WebCraft
           </Link>
 
-          <div className="hidden items-center gap-7 lg:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={`/${item.href}`}
-                onClick={(e) => onSectionClick(e, item.href)}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
+          <div className="hidden items-center gap-6 lg:flex">
+            {navItems.map((item) => {
+              const isActive = pathname === "/" && activeSection === item.href
+
+              return (
+                <Link
+                  key={item.href}
+                  href={`/${item.href}`}
+                  onClick={(e) => onSectionClick(e, item.href)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={cn(
+                    "text-sm font-medium transition-colors hover:text-foreground",
+                    isActive
+                      ? "text-foreground underline decoration-primary/40 underline-offset-8"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -111,12 +141,14 @@ export function Header() {
               )}
             </Button>
 
-            <Button asChild size="lg" className="hidden lg:inline-flex">
-              <Link href="/order">
-                <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                Pesan Sekarang
-              </Link>
-            </Button>
+            {pathname !== "/order" ? (
+              <Button asChild size="lg" className="hidden lg:inline-flex">
+                <Link href="/order">
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  Minta Penawaran
+                </Link>
+              </Button>
+            ) : null}
 
             <button
               type="button"
@@ -140,24 +172,34 @@ export function Header() {
             </DialogDescription>
           </div>
           <nav className="flex flex-col gap-1 p-4" aria-label="Menu mobile">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={`/${item.href}`}
-                onClick={(e) => onSectionClick(e, item.href)}
-                className="w-full rounded-lg px-4 py-3 text-left font-medium text-foreground transition-colors hover:bg-muted"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <div className="mt-3 flex flex-col gap-3 border-t border-border pt-4">
-              <Button asChild size="lg" className="w-full">
-                <Link href="/order" onClick={() => setMobileMenuOpen(false)}>
-                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
-                  Pesan Sekarang
+            {navItems.map((item) => {
+              const isActive = pathname === "/" && activeSection === item.href
+
+              return (
+                <Link
+                  key={item.href}
+                  href={`/${item.href}`}
+                  onClick={(e) => onSectionClick(e, item.href)}
+                  aria-current={isActive ? "location" : undefined}
+                  className={cn(
+                    "w-full rounded-lg px-4 py-3 text-left font-medium transition-colors hover:bg-muted",
+                    isActive ? "bg-muted text-primary" : "text-foreground"
+                  )}
+                >
+                  {item.label}
                 </Link>
-              </Button>
-            </div>
+              )
+            })}
+            {pathname !== "/order" ? (
+              <div className="mt-3 flex flex-col gap-3 border-t border-border pt-4">
+                <Button asChild size="lg" className="w-full">
+                  <Link href="/order" onClick={() => setMobileMenuOpen(false)}>
+                    <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                    Minta Penawaran
+                  </Link>
+                </Button>
+              </div>
+            ) : null}
           </nav>
         </DialogContent>
       </Dialog>

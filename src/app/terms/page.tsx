@@ -233,7 +233,7 @@ const sections = [
     body: (
       <p>
         Kami bisa memperbarui syarat ini. Versi yang berlaku untuk proyek Anda
-        adalah versi yang tampil saat Anda memesan, kecuali Anda dan kami
+        adalah versi yang tampil saat Anda meminta penawaran, kecuali Anda dan kami
         menyetujui perubahan tertulis.
       </p>
     ),
@@ -266,8 +266,8 @@ export default function TermsPage() {
 
           <p className="mt-6 text-base leading-relaxed text-foreground">
             Halaman ini menjelaskan aturan kerja sama antara Anda dan WebCraft
-            untuk jasa pembuatan website. Dengan mengirim pesanan atau menyetujui
-            penawaran, Anda menyetujui syarat ini.
+            untuk jasa pembuatan website. Dengan mengirim formulir permintaan atau
+            menyetujui penawaran, Anda menyetujui syarat ini.
           </p>
 
           <div className="mt-10 space-y-8">
@@ -317,7 +317,7 @@ export default function TermsPage() {
               href="/order"
               className="text-sm font-semibold text-primary underline underline-offset-2"
             >
-              Kembali ke formulir pemesanan
+              Kembali ke formulir permintaan penawaran
             </Link>
             <Link
               href="/privacy"

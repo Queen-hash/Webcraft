@@ -15,7 +15,3 @@ export function formatRupiah(amount: number): string {
   return `Rp\u00A0${groupDigits(amount)}`
 }
 
-export function discountPercent(originalPrice: number, price: number): number {
-  if (originalPrice <= price) return 0
-  return Math.round(((originalPrice - price) / originalPrice) * 100)
-}

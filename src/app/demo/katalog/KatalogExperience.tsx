@@ -331,7 +331,7 @@ export function KatalogExperience() {
               type="button"
               className="kt-cartbtn"
               onClick={(event) => openCart(event.currentTarget)}
-              aria-label={`Buka keranjang, ${cartCount} item`}
+              aria-label={`Keranjang, buka (${cartCount} item)`}
             >
               <IconBag />
               <span className="kt-cartbtn__label">Keranjang</span>

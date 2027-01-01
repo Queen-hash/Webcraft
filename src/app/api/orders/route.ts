@@ -1,65 +1,115 @@
 import { randomUUID } from "node:crypto"
 import { NextResponse } from "next/server"
-import { validateLead } from "@/lib/lead-schema"
+import {
+  PRIVACY_POLICY_VERSION,
+  TERMS_VERSION,
+  validateLead,
+} from "@/lib/lead-schema"
 import { saveLead, type LeadRecord } from "@/lib/leads"
-
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_REQUESTS_PER_WINDOW = 6
-const MAX_TRACKED_CLIENTS = 5000
-
-type Bucket = { count: number; resetAt: number }
-
-// In-memory and per-instance: enough to blunt a single abusive client on one
-// server, not a global quota. Put a shared limiter in front if you scale out.
-const requests = new Map<string, Bucket>()
-
-function isRateLimited(clientId: string): boolean {
-  const now = Date.now()
-  const bucket = requests.get(clientId)
-
-  if (!bucket || bucket.resetAt <= now) {
-    requests.set(clientId, { count: 1, resetAt: now + WINDOW_MS })
-    return false
-  }
-
-  bucket.count += 1
-
-  if (requests.size > MAX_TRACKED_CLIENTS) {
-    for (const [key, value] of requests) {
-      if (value.resetAt <= now) requests.delete(key)
-    }
-  }
-
-  return bucket.count > MAX_REQUESTS_PER_WINDOW
-}
+import { claimRequest, releaseRequest } from "@/lib/idempotency"
+import { sendLeadNotifications } from "@/lib/notify"
+import { checkRateLimit } from "@/lib/rate-limit"
 
 function clientIdFrom(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")
+  const headers = request.headers
+  const platformIp =
+    headers.get("x-nf-client-connection-ip") ?? headers.get("x-real-ip")
+  if (platformIp?.trim()) return platformIp.trim()
+
+  const forwarded = headers.get("x-forwarded-for")
   if (forwarded) {
     const first = forwarded.split(",")[0]?.trim()
     if (first) return first
   }
-  return request.headers.get("x-real-ip") ?? "unknown"
+  return "unknown"
+}
+
+const MAX_BODY_BYTES = 32 * 1024
+
+function payloadTooLargeResponse() {
+  return NextResponse.json(
+    {
+      ok: false,
+      error: "payload_too_large",
+      message: "Ukuran permintaan melebihi batas maksimal.",
+    },
+    { status: 413 }
+  )
+}
+
+async function readJsonWithLimit(
+  request: Request,
+  limitBytes: number
+): Promise<{ ok: true; value: unknown } | { ok: false; reason: "too_large" | "invalid_json" }> {
+  const contentLength = request.headers.get("content-length")
+  if (contentLength) {
+    const declared = Number(contentLength)
+    if (Number.isFinite(declared) && declared > limitBytes) {
+      return { ok: false, reason: "too_large" }
+    }
+  }
+
+  if (!request.body) {
+    return { ok: false, reason: "invalid_json" }
+  }
+
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      if (!value) continue
+      total += value.byteLength
+      if (total > limitBytes) {
+        await reader.cancel()
+        return { ok: false, reason: "too_large" }
+      }
+      chunks.push(value)
+    }
+  } catch {
+    return { ok: false, reason: "invalid_json" }
+  }
+
+  const combined = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    combined.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(combined)
+    return { ok: true, value: JSON.parse(text) }
+  } catch {
+    return { ok: false, reason: "invalid_json" }
+  }
 }
 
 export async function POST(request: Request) {
-  if (isRateLimited(clientIdFrom(request))) {
+  const rateLimit = await checkRateLimit(clientIdFrom(request))
+  if (rateLimit.limited) {
     return NextResponse.json(
       {
         ok: false,
         error: "rate_limited",
         message: "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
       },
-      { status: 429 }
+      {
+        status: 429,
+        headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      }
     )
   }
 
-  let payload: unknown
-  try {
-    payload = await request.json()
-  } catch {
+  const body = await readJsonWithLimit(request, MAX_BODY_BYTES)
+  if (!body.ok) {
+    if (body.reason === "too_large") return payloadTooLargeResponse()
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 })
   }
+  const payload = body.value
 
   const parsed = validateLead(payload)
   if (!parsed.ok) {
@@ -74,6 +124,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, id: "ignored" }, { status: 201 })
   }
 
+  const leadId = randomUUID()
+  const clientRequestId = parsed.value.requestId
+  const requestId = clientRequestId ?? leadId
+  let claimedRequest = false
+
+  if (clientRequestId) {
+    const claim = await claimRequest(clientRequestId, leadId)
+    if (!claim.claimed) {
+      return NextResponse.json(
+        { ok: true, id: claim.existingLeadId, duplicate: true },
+        { status: 200 }
+      )
+    }
+    claimedRequest = true
+  }
+
+  const now = new Date().toISOString()
   const record: LeadRecord = {
     serviceId: parsed.value.serviceId,
     name: parsed.value.name,
@@ -83,19 +150,22 @@ export async function POST(request: Request) {
     description: parsed.value.description,
     timeline: parsed.value.timeline,
     consent: parsed.value.consent,
-    id: randomUUID(),
-    createdAt: new Date().toISOString(),
+    consentAt: now,
+    privacyVersion: PRIVACY_POLICY_VERSION,
+    termsVersion: TERMS_VERSION,
+    requestId,
+    id: leadId,
+    createdAt: now,
     source: "order-form",
   }
 
   const result = await saveLead(record)
+  const notifications = await sendLeadNotifications(record)
+  const accepted = result.stored || notifications.ownerNotified
 
-  // Log identifiers only. Names, emails, and phone numbers stay out of logs.
-  console.info(
-    `[orders] lead=${record.id} service=${record.serviceId} stored=${result.stored} channel=${result.channel}`
-  )
-
-  if (!result.stored) {
+  if (!accepted) {
+    if (claimedRequest) await releaseRequest(requestId, leadId)
+    console.warn(`[orders] lead=${record.id} not delivered: storage and email unavailable`)
     return NextResponse.json(
       {
         ok: false,
@@ -106,8 +176,20 @@ export async function POST(request: Request) {
     )
   }
 
+  const channel = result.stored ? result.channel : "email"
+
+  // Log identifiers only. Names, emails, and phone numbers stay out of logs.
+  console.info(
+    `[orders] lead=${record.id} service=${record.serviceId} stored=${result.stored} channel=${channel} ownerNotified=${notifications.ownerNotified} userNotified=${notifications.userNotified}`
+  )
+
   return NextResponse.json(
-    { ok: true, id: record.id, channel: result.channel },
+    {
+      ok: true,
+      id: record.id,
+      channel,
+      notificationSent: notifications.userNotified,
+    },
     { status: 201 }
   )
 }

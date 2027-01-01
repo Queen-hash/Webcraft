@@ -1,8 +1,7 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
-import { Check, ChevronDown, ChevronUp, Clock, MessageSquare } from "lucide-react"
+import { Check, Clock, MessageSquare } from "lucide-react"
 import { cn, formatRupiah } from "@/lib/utils"
 import { services, type Service } from "@/data/services"
 import { siteConfig } from "@/lib/site"
@@ -11,16 +10,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { revealDelay } from "@/lib/reveal"
 
-type FeatureDensity = "ringkas" | "lengkap"
-
-const RINGKAS_FEATURE_COUNT = 5
-
 const sharedStandards = [
   "Hosting dan SSL 1 tahun",
-  "Revisi minor sesuai paket",
+  "Dua putaran revisi desain",
   "Garansi bug 30 hari",
   "Kode sumber setelah pelunasan",
-  "Domain didaftarkan atas nama Anda",
+  "Domain didaftarkan atas nama Anda dengan biaya terpisah",
 ]
 
 interface ServicesProps {
@@ -28,29 +23,6 @@ interface ServicesProps {
 }
 
 export function Services({ items = services }: ServicesProps) {
-  const [density, setDensity] = useState<FeatureDensity>("lengkap")
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
-
-  const featureCounts = items.map((service) => service.features.length)
-  const uniformFeatureCount = featureCounts.every((count) => count === featureCounts[0])
-    ? featureCounts[0]
-    : null
-  const hasExpandableFeatures = featureCounts.some((count) => count > RINGKAS_FEATURE_COUNT)
-
-  const changeDensity = (nextDensity: FeatureDensity) => {
-    setDensity(nextDensity)
-    setExpandedIds(new Set())
-  }
-
-  const toggleExpanded = (serviceId: string) => {
-    setExpandedIds((current) => {
-      const next = new Set(current)
-      if (next.has(serviceId)) next.delete(serviceId)
-      else next.add(serviceId)
-      return next
-    })
-  }
-
   return (
     <section
       id="services"
@@ -69,15 +41,15 @@ export function Services({ items = services }: ServicesProps) {
             style={revealDelay(60)}
             className="mb-4 text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
           >
-            Empat cara punya website
+            Empat Layanan Pembuatan Website
           </h2>
           <p
             data-scroll-reveal
             style={revealDelay(120)}
             className="text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            Harga dan lingkup tertulis sejak awal, dengan estimasi waktu yang jelas. Pilih paket
-            yang paling dekat dengan kebutuhan Anda, atau tanya dulu lewat WhatsApp.
+            Harga, lingkup pekerjaan, dan estimasi waktu tertulis sejak awal. Pilih paket yang
+            paling sesuai dengan kebutuhan Anda, atau konsultasi dulu lewat WhatsApp.
           </p>
         </header>
 
@@ -86,48 +58,6 @@ export function Services({ items = services }: ServicesProps) {
           style={revealDelay(160)}
           className="mb-10 flex flex-col items-center gap-3 sm:mb-12"
         >
-          {hasExpandableFeatures ? (
-            <div
-              role="group"
-              aria-label="Tingkat detail fitur"
-              className="inline-flex items-center rounded-lg border border-border bg-muted/50 p-1"
-            >
-              <button
-                type="button"
-                aria-pressed={density === "ringkas"}
-                onClick={() => changeDensity("ringkas")}
-                className={cn(
-                  "tap-target inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  density === "ringkas"
-                    ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                Ringkas
-              </button>
-              <button
-                type="button"
-                aria-pressed={density === "lengkap"}
-                onClick={() => changeDensity("lengkap")}
-                className={cn(
-                  "tap-target relative inline-flex cursor-pointer items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  density === "lengkap"
-                    ? "border-border bg-background text-foreground shadow-sm ring-1 ring-ring/20"
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                Lengkap
-                {uniformFeatureCount ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-3 right-0 whitespace-nowrap rounded-full border border-border bg-background px-1.5 text-[0.6875rem] font-semibold leading-4 text-muted-foreground shadow-sm"
-                  >
-                    {uniformFeatureCount} fitur
-                  </span>
-                ) : null}
-              </button>
-            </div>
-          ) : null}
           <p className="max-w-xl text-center text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Pembayaran dua tahap: uang muka sebelum pengerjaan dan pelunasan sebelum peluncuran.
             Persentase tercantum di penawaran.
@@ -137,14 +67,6 @@ export function Services({ items = services }: ServicesProps) {
         <ul aria-label="Paket layanan" className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4 xl:gap-4">
           {items.map((service, index) => {
             const isFeatured = service.category === "custom"
-            const isExpanded = expandedIds.has(service.id)
-            const canToggleFeatures = service.features.length > RINGKAS_FEATURE_COUNT
-            const showAllFeatures = density === "lengkap" || isExpanded
-            const visibleFeatures = showAllFeatures
-              ? service.features
-              : service.features.slice(0, RINGKAS_FEATURE_COUNT)
-            const hiddenFeatureCount = service.features.length - RINGKAS_FEATURE_COUNT
-            const featureListId = `service-features-${service.id}`
             const titleId = `service-title-${service.id}`
 
             return (
@@ -204,8 +126,8 @@ export function Services({ items = services }: ServicesProps) {
                   <h4 className="mb-1.5 text-sm font-semibold text-foreground/80">
                     Fitur utama
                   </h4>
-                  <ul id={featureListId} className="space-y-0.5">
-                    {visibleFeatures.map((feature) => (
+                  <ul className="space-y-0.5">
+                    {service.features.map((feature) => (
                       <li
                         key={feature}
                         className="pricing-card__feature service-row__feature flex items-start gap-2.5 py-1"
@@ -221,23 +143,6 @@ export function Services({ items = services }: ServicesProps) {
                       </li>
                     ))}
                   </ul>
-
-                  {density === "ringkas" && canToggleFeatures ? (
-                    <button
-                      type="button"
-                      aria-expanded={isExpanded}
-                      aria-controls={featureListId}
-                      onClick={() => toggleExpanded(service.id)}
-                      className="mt-2 inline-flex min-h-10 cursor-pointer items-center gap-1.5 self-start rounded-md text-xs font-semibold text-accent underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-                    >
-                      {isExpanded ? "Tutup fitur" : `+ ${hiddenFeatureCount} fitur lainnya`}
-                      {isExpanded ? (
-                        <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      ) : (
-                        <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                      )}
-                    </button>
-                  ) : null}
                 </div>
 
                 <div className="mt-5 flex flex-col gap-1">
@@ -263,7 +168,7 @@ export function Services({ items = services }: ServicesProps) {
                     className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                    Tanya via WhatsApp
+                    Konsultasi via WhatsApp
                     <span className="sr-only"> tentang {service.name}</span>
                   </a>
                 </div>
@@ -277,8 +182,9 @@ export function Services({ items = services }: ServicesProps) {
           style={revealDelay(200)}
           className="mx-auto mt-6 max-w-4xl text-balance text-center text-xs leading-relaxed text-muted-foreground sm:text-sm"
         >
-          Catatan: Seluruh paket sudah termasuk domain & hosting tahun pertama. Penambahan
-          fitur di luar lingkup paket dan revisi tambahan akan dikenakan biaya terpisah.
+          Catatan: Seluruh paket sudah termasuk hosting dan SSL tahun pertama. Domain didaftarkan
+          atas nama Anda dengan biaya yang tercantum di penawaran. Fitur di luar lingkup paket
+          dikenakan biaya tambahan sesuai penawaran.
         </p>
 
         <div

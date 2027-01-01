@@ -1,53 +1,45 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
+import { Suspense, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { services } from "@/data/services"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { cn, discountPercent, formatRupiah } from "@/lib/utils"
+import { cn, formatRupiah } from "@/lib/utils"
 import { TIMELINE_LABELS, TIMELINE_OPTIONS, validateLead } from "@/lib/lead-schema"
+import { siteConfig } from "@/lib/site"
 import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Loader2, MessageSquare } from "lucide-react"
 
-gsap.registerPlugin(ScrollTrigger)
-
-const WA_NUMBER = "6285926512865"
-
-function subscribeToLocation(onChange: () => void) {
-  window.addEventListener("popstate", onChange)
-  return () => window.removeEventListener("popstate", onChange)
+function createRequestId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID()
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const rand = (Math.random() * 16) | 0
+    const value = char === "x" ? rand : (rand & 0x3) | 0x8
+    return value.toString(16)
+  })
 }
 
-function getLocationSnapshot() {
-  return window.location.search
-}
-
-function getServerLocationSnapshot() {
-  return ""
-}
-
-export default function OrderPage() {
-  const search = useSyncExternalStore(
-    subscribeToLocation,
-    getLocationSnapshot,
-    getServerLocationSnapshot
-  )
+function OrderPageContent() {
+  const searchParams = useSearchParams()
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null)
-  const urlServiceId = new URLSearchParams(search).get("service")
+  const urlServiceId = searchParams.get("service")
   const serviceId =
     selectedServiceId ??
     (urlServiceId && services.some((s) => s.id === urlServiceId) ? urlServiceId : "landing-page")
   const [submitState, setSubmitState] = useState<"idle" | "submitting" | "saved" | "fallback">("idle")
   const [whatsappHref, setWhatsappHref] = useState<string | null>(null)
+  const [leadReference, setLeadReference] = useState<string | null>(null)
   const [formError, setFormError] = useState("")
+  const requestIdRef = useRef<string | null>(null)
   const sectionRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
 
@@ -55,7 +47,6 @@ export default function OrderPage() {
     () => services.find((s) => s.id === serviceId) ?? services[0],
     [serviceId]
   )
-  const hasDiscount = service.originalPrice > service.price
 
   const [formData, setFormData] = useState({
     name: "",
@@ -89,9 +80,14 @@ export default function OrderPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (submitState !== "idle") return
+    if (submitState === "submitting" || submitState === "saved") return
 
-    const parsed = validateLead({ serviceId: service.id, ...formData })
+    if (!requestIdRef.current) {
+      requestIdRef.current = createRequestId()
+    }
+    const requestId = requestIdRef.current
+
+    const parsed = validateLead({ serviceId: service.id, requestId, ...formData })
     if (!parsed.ok) {
       setSubmitState("idle")
       setFormError(Object.values(parsed.errors)[0] ?? "Periksa kembali data Anda.")
@@ -101,51 +97,51 @@ export default function OrderPage() {
     setFormError("")
     setSubmitState("submitting")
 
-    const message = [
-      "Halo WebCraft, saya ingin memesan layanan website.",
-      "",
-      "*Detail Pemesanan:*",
-      `- Layanan: ${service.name}`,
-      hasDiscount
-        ? `- Harga promo: ${formatRupiah(service.price)} (harga normal ${formatRupiah(service.originalPrice)})`
-        : `- Harga: ${formatRupiah(service.price)}${service.startsFrom ? " (mulai dari)" : ""}`,
-      `- Timeline: ${TIMELINE_LABELS[parsed.value.timeline]}`,
-      "",
-      "*Data Kontak:*",
-      `- Nama: ${parsed.value.name}`,
-      `- Email: ${parsed.value.email}`,
-      `- WhatsApp: ${parsed.value.phone}`,
-      `- Perusahaan: ${parsed.value.company || "-"}`,
-      "",
-      "*Deskripsi Kebutuhan:*",
-      parsed.value.description,
-    ].join("\n")
-
-    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`
-
-    // Open WhatsApp inside the submit gesture so pop-up blockers keep allowing it,
-    // then persist the lead in the background with keepalive so it survives unload.
-    setWhatsappHref(whatsappUrl)
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+    const openWhatsApp = (reference?: string) => {
+      const message = [
+        "Halo WebCraft, saya ingin meminta penawaran layanan website.",
+        "",
+        "*Detail Permintaan:*",
+        `- Layanan: ${service.name}`,
+        `- Harga: ${formatRupiah(service.price)}${service.startsFrom ? " (mulai dari)" : ""}`,
+        `- Timeline: ${TIMELINE_LABELS[parsed.value.timeline]}`,
+        ...(reference ? [`- Referensi: ${reference}`] : []),
+        "",
+        "*Data Kontak:*",
+        `- Nama: ${parsed.value.name}`,
+        `- Email: ${parsed.value.email}`,
+        `- WhatsApp: ${parsed.value.phone}`,
+        `- Perusahaan: ${parsed.value.company || "-"}`,
+        "",
+        "*Deskripsi Kebutuhan:*",
+        parsed.value.description,
+      ].join("\n")
+      const whatsappUrl = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`
+      setWhatsappHref(whatsappUrl)
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer")
+    }
 
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ serviceId: service.id, ...formData }),
+        body: JSON.stringify({ serviceId: service.id, requestId, ...formData }),
         keepalive: true,
       })
       const data = (await response.json().catch(() => null)) as
-        | { ok?: boolean; errors?: Record<string, string>; message?: string }
+        | { ok?: boolean; id?: string; errors?: Record<string, string>; message?: string }
         | null
 
       if (response.ok && data?.ok) {
+        setLeadReference(data.id ?? null)
         setSubmitState("saved")
+        openWhatsApp(data.id)
         return
       }
 
       if (response.status === 503) {
         setSubmitState("fallback")
+        openWhatsApp()
         return
       }
 
@@ -153,10 +149,11 @@ export default function OrderPage() {
       setFormError(
         (data?.errors && Object.values(data.errors)[0]) ||
           data?.message ||
-          "Pesanan gagal disimpan. Coba lagi."
+          "Permintaan gagal disimpan. Coba lagi."
       )
     } catch {
       setSubmitState("fallback")
+      openWhatsApp()
     }
   }
 
@@ -180,10 +177,10 @@ export default function OrderPage() {
             Kembali ke beranda
           </Link>
           <h1 className="mb-3 font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Form Pemesanan Website
+            Minta Penawaran Website
           </h1>
           <p className="text-base text-muted-foreground">
-            Isi form di bawah, kami hubungi Anda via WhatsApp dalam 1x24 jam untuk diskusi kebutuhan detail.
+            Isi formulir di bawah. Kami menghubungi Anda lewat WhatsApp pada hari kerja, maksimal 1x24 jam, untuk membahas kebutuhan Anda.
           </p>
         </header>
 
@@ -191,7 +188,7 @@ export default function OrderPage() {
           data-order-item
           className="mx-auto mb-8 max-w-3xl text-center text-sm leading-relaxed text-muted-foreground"
         >
-          Belum yakin? Buka demo{" "}
+          Belum yakin? Lihat demo{" "}
           <Link
             href="/demo/property"
             className="font-semibold text-primary underline-offset-4 hover:underline"
@@ -219,7 +216,7 @@ export default function OrderPage() {
           >
             SaaS
           </Link>{" "}
-          dulu sebelum mengisi form.
+          sebelum mengisi formulir.
         </p>
 
         {/* Package picker */}
@@ -255,9 +252,9 @@ export default function OrderPage() {
           <Card data-order-item>
             <CardHeader>
               <h2 className="font-heading text-xl font-extrabold leading-none tracking-tight">
-                Detail Pemesanan
+                Detail Permintaan
               </h2>
-              <CardDescription>Field bertanda * wajib diisi.</CardDescription>
+              <CardDescription>Kolom bertanda * wajib diisi.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="relative space-y-5">
@@ -342,7 +339,7 @@ export default function OrderPage() {
                     onChange={handleChange}
                     required
                     rows={5}
-                    placeholder="Jelaskan jenis bisnis, target pasar, fitur yang diinginkan, referensi desain, dll."
+                    placeholder="Jelaskan jenis bisnis, target pasar, fitur yang diinginkan, dan referensi desain."
                   />
                 </div>
 
@@ -369,12 +366,7 @@ export default function OrderPage() {
                     <Label>Paket Terpilih</Label>
                     <div className="flex h-10 items-center gap-2 rounded-lg border border-border bg-muted px-3 text-sm font-medium text-foreground">
                       <span className="min-w-0 truncate">{service.name}</span>
-                      {hasDiscount && (
-                        <span className="ml-auto shrink-0 text-xs font-normal text-muted-foreground line-through">
-                          {formatRupiah(service.originalPrice)}
-                        </span>
-                      )}
-                      <span className={cn("shrink-0", !hasDiscount && "ml-auto")}>
+                      <span className="ml-auto shrink-0">
                         {service.startsFrom && <span className="mr-1 text-xs font-normal text-muted-foreground">Mulai</span>}
                         {formatRupiah(service.price)}
                       </span>
@@ -427,22 +419,28 @@ export default function OrderPage() {
                     type="submit"
                     size="lg"
                     className="w-full"
-                    disabled={submitState !== "idle"}
+                    disabled={submitState === "submitting" || submitState === "saved"}
                   >
                     {submitState === "submitting" ? (
                       <>
                         <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-                        Menyimpan pesanan...
+                        Mengirim permintaan...
                       </>
                     ) : submitState === "saved" ? (
                       <>
                         <CheckCircle className="h-5 w-5" aria-hidden="true" />
-                        Pesanan terkirim
+                        Permintaan terkirim
+                      </>
+                    ) : submitState === "fallback" ? (
+                      <>
+                        <MessageSquare className="h-5 w-5" aria-hidden="true" />
+                        Coba Simpan Ulang via WhatsApp
+                        <ArrowRight className="h-5 w-5" aria-hidden="true" />
                       </>
                     ) : (
                       <>
                         <MessageSquare className="h-5 w-5" aria-hidden="true" />
-                        Kirim Pesanan ke WhatsApp
+                        Kirim Permintaan via WhatsApp
                         <ArrowRight className="h-5 w-5" aria-hidden="true" />
                       </>
                     )}
@@ -450,22 +448,30 @@ export default function OrderPage() {
 
                   <div aria-live="polite" className="space-y-2 text-center text-xs leading-relaxed">
                     {submitState === "saved" && (
-                      <p className="text-muted-foreground">
-                        Pesanan tersimpan. WhatsApp dibuka di tab baru. Jika tidak terbuka,{" "}
-                        <a
-                          href={whatsappHref ?? "#"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-primary underline underline-offset-2"
-                        >
-                          buka WhatsApp di sini
-                        </a>
-                        .
-                      </p>
+                      <>
+                        {leadReference && (
+                          <p className="text-muted-foreground">
+                            Nomor referensi:{" "}
+                            <span className="font-semibold text-foreground">{leadReference}</span>
+                          </p>
+                        )}
+                        <p className="text-muted-foreground">
+                          Permintaan tersimpan. WhatsApp dibuka di tab baru. Jika tidak terbuka,{" "}
+                          <a
+                            href={whatsappHref ?? "#"}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-primary underline underline-offset-2"
+                          >
+                            buka WhatsApp di sini
+                          </a>
+                          .
+                        </p>
+                      </>
                     )}
                     {submitState === "fallback" && (
                       <p className="text-muted-foreground">
-                        Penyimpanan otomatis gagal, jadi pesanan hanya terkirim lewat
+                        Penyimpanan otomatis gagal, jadi permintaan hanya terkirim lewat
                         WhatsApp.{" "}
                         <a
                           href={whatsappHref ?? "#"}
@@ -489,8 +495,8 @@ export default function OrderPage() {
                     )}
                     {submitState === "idle" && (
                       <p className="text-muted-foreground">
-                        Kami menghubungi lewat WhatsApp pada hari kerja. Data hanya dipakai
-                        untuk menindaklanjuti permintaan ini.
+                        Kami menghubungi Anda lewat WhatsApp pada hari kerja, maksimal 1x24 jam.
+                        Data hanya dipakai untuk menindaklanjuti permintaan ini.
                       </p>
                     )}
                   </div>
@@ -507,16 +513,6 @@ export default function OrderPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="rounded-xl bg-muted px-4 py-3">
-                {hasDiscount && (
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-muted-foreground line-through">
-                      {formatRupiah(service.originalPrice)}
-                    </span>
-                    <Badge variant="accent" className="px-2 py-0 text-[0.65rem]">
-                      Hemat {discountPercent(service.originalPrice, service.price)}%
-                    </Badge>
-                  </div>
-                )}
                 <span className="font-heading text-2xl font-extrabold tracking-tight text-foreground">
                   {service.startsFrom && (
                     <span className="mr-1.5 align-middle text-sm font-semibold text-muted-foreground">
@@ -525,9 +521,7 @@ export default function OrderPage() {
                   )}
                   {formatRupiah(service.price)}
                 </span>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {hasDiscount ? "Harga promo, sekali bayar" : "Sekali bayar"}
-                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Sekali bayar</p>
               </div>
 
               <ul className="space-y-2 text-sm">
@@ -547,12 +541,12 @@ export default function OrderPage() {
               <div className="rounded-xl border border-border p-3 text-xs leading-relaxed text-muted-foreground">
                 Belum yakin paket mana yang cocok?{" "}
                 <a
-                  href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Halo WebCraft, saya mau konsultasi paket website")}`}
+                  href={`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent("Halo WebCraft, saya mau konsultasi paket website")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-semibold text-primary underline underline-offset-2"
                 >
-                  Chat dulu, gratis.
+                  Konsultasi gratis via WhatsApp.
                 </a>
               </div>
             </CardContent>
@@ -560,5 +554,13 @@ export default function OrderPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function OrderPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-muted/30 pb-20 pt-24 sm:pt-28" />}>
+      <OrderPageContent />
+    </Suspense>
   )
 }

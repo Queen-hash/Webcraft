@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site"
+
 export type CategoryId = "atasan" | "bawahan" | "luar" | "aksesori"
 
 export interface Product {
@@ -27,8 +29,7 @@ export interface SizeGuideRow {
   length: string
 }
 
-const photo = (id: string) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`
+const photo = (id: string) => `/images/demo/${id}.jpg`
 
 export const categories: CategoryOption[] = [
   { id: "semua", label: "Semua" },
@@ -272,7 +273,7 @@ export const sizeGuide: SizeGuideRow[] = [
   { size: "XL", chest: "106-112", waist: "90-96", length: "72" },
 ]
 
-export const whatsappNumber = "6285926512865"
+export const whatsappNumber = siteConfig.whatsapp
 
 export const formatRupiah = (value: number) =>
   `Rp ${value.toLocaleString("id-ID")}`

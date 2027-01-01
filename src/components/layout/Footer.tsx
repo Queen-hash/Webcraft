@@ -6,7 +6,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ArrowUp, Mail, MessageSquare } from "lucide-react"
+import { ArrowRight, ArrowUp, Mail, MessageCircle } from "lucide-react"
 import { useReducedMotion } from "@/hooks/useReducedMotion"
 import { siteConfig } from "@/lib/site"
 
@@ -105,17 +105,17 @@ export function Footer() {
       if (revealItems.length > 0) {
         gsap.fromTo(
           revealItems,
-          { y: 44, opacity: 0 },
+          { y: 24, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            stagger: 0.12,
+            duration: 0.55,
+            stagger: 0.08,
             ease: "power3.out",
             scrollTrigger: {
               trigger: footer,
-              start: "top 80%",
-              end: "bottom bottom",
-              scrub: 1,
+              start: "top 92%",
+              once: true,
             },
           }
         )
@@ -203,7 +203,7 @@ export function Footer() {
         </div>
 
         {/* Ajakan utama */}
-        <div className="relative z-10 mx-auto mt-40 flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-6 md:px-6">
+        <div className="relative z-10 mx-auto mt-44 flex w-full max-w-6xl flex-1 flex-col items-center justify-center px-5 pb-6 md:mt-56 md:px-6">
           <div className="flex w-full flex-col items-center text-center">
             <h2
               ref={headingRef}
@@ -215,7 +215,7 @@ export function Footer() {
               ref={subRef}
               className="mt-4 max-w-xl text-balance text-sm leading-relaxed text-muted-foreground md:mt-5 md:text-base"
             >
-              Ceritakan kebutuhan website Anda. Kami bantu siapkan estimasi sebelum mulai.
+              Ceritakan kebutuhan website Anda. Kami bantu siapkan estimasi sebelum proyek dimulai.
             </p>
 
             <div
@@ -228,11 +228,11 @@ export function Footer() {
                   data-magnetic
                   className="webcraft-footer-pill group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 font-heading text-sm font-bold text-foreground md:min-h-14 md:gap-3 md:px-10 md:py-5 md:text-base"
                 >
-                  <MessageSquare
+                  <ArrowRight
                     className="h-4 w-4 shrink-0 text-muted-foreground md:h-5 md:w-5"
                     aria-hidden="true"
                   />
-                  Pesan Sekarang
+                  Minta Penawaran
                 </Link>
                 <a
                   href={whatsappHref}
@@ -241,11 +241,11 @@ export function Footer() {
                   data-magnetic
                   className="webcraft-footer-pill group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 font-heading text-sm font-bold text-foreground md:min-h-14 md:gap-3 md:px-10 md:py-5 md:text-base"
                 >
-                  <MessageSquare
+                  <MessageCircle
                     className="h-4 w-4 shrink-0 text-muted-foreground md:h-5 md:w-5"
                     aria-hidden="true"
                   />
-                  Chat WhatsApp
+                  Konsultasi via WhatsApp
                 </a>
               </div>
 
@@ -320,7 +320,7 @@ export function Footer() {
               <span>WebCraft</span>
             </Link>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:text-xs">
-              © 2026 WebCraft
+              © WebCraft
               <span className="hidden md:inline">. Jakarta, Indonesia</span>
             </p>
           </div>

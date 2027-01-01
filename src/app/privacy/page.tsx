@@ -7,12 +7,12 @@ import { defaultOgImage, defaultTwitterImages } from "@/lib/seo"
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description:
-    "Data apa yang WebCraft kumpulkan dari formulir pemesanan, untuk apa data itu dipakai, berapa lama disimpan, dan cara meminta penghapusan.",
+    "Data apa yang WebCraft kumpulkan dari formulir permintaan penawaran, untuk apa data itu dipakai, berapa lama disimpan, dan cara meminta penghapusan.",
   alternates: { canonical: "/privacy" },
   openGraph: {
     title: "Kebijakan Privasi | WebCraft",
     description:
-      "Data apa yang WebCraft kumpulkan dari formulir pemesanan dan cara Anda mengendalikannya.",
+      "Data apa yang WebCraft kumpulkan dari formulir permintaan penawaran dan cara Anda mengendalikannya.",
     url: "/privacy",
     type: "article",
     locale: "id_ID",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Kebijakan Privasi | WebCraft",
     description:
-      "Data apa yang WebCraft kumpulkan dari formulir pemesanan dan cara Anda mengendalikannya.",
+      "Data apa yang WebCraft kumpulkan dari formulir permintaan penawaran dan cara Anda mengendalikannya.",
     images: defaultTwitterImages,
   },
 }
@@ -33,7 +33,7 @@ const sections = [
     title: "Data yang kami kumpulkan",
     body: (
       <>
-        <p>Dari formulir pemesanan di situs ini kami menerima:</p>
+        <p>Dari formulir permintaan penawaran di situs ini kami menerima:</p>
         <ul>
           <li>Nama lengkap</li>
           <li>Alamat email</li>
@@ -42,6 +42,11 @@ const sections = [
           <li>Deskripsi kebutuhan website</li>
           <li>Pilihan layanan dan timeline</li>
           <li>Waktu formulir dikirim</li>
+          <li>
+            Bukti persetujuan: waktu persetujuan (<code>consentAt</code>), versi Kebijakan
+            Privasi (<code>privacyVersion</code>), versi Syarat dan Ketentuan (
+            <code>termsVersion</code>), dan ID permintaan (<code>requestId</code>)
+          </li>
         </ul>
         <p>
           Jika Anda melanjutkan percakapan lewat WhatsApp, pesan tersebut juga kami
@@ -68,7 +73,7 @@ const sections = [
           <li>Menghubungi Anda untuk membahas kebutuhan website</li>
           <li>Menyiapkan estimasi dan penawaran</li>
           <li>Menindaklanjuti permintaan yang Anda kirim</li>
-          <li>Menyimpan catatan agar tim kami tidak menanyakan hal yang sama dua kali</li>
+          <li>Menyimpan catatan agar kami tidak menanyakan hal yang sama dua kali</li>
         </ul>
         <p>
           Kami tidak memakai data ini untuk iklan pihak ketiga dan tidak menjualnya.
@@ -95,11 +100,12 @@ const sections = [
           <li>WhatsApp, jika Anda memilih melanjutkan percakapan lewat WhatsApp</li>
           <li>
             Layanan notifikasi internal lewat webhook, bila dikonfigurasi, untuk memberi tahu
-            tim kami tentang permintaan baru
+            kami tentang permintaan baru
           </li>
           <li>
-            Penyedia email atau CRM yang kami gunakan, bila integrasi tersebut diaktifkan,
-            untuk mencatat dan menindaklanjuti permintaan Anda
+            Penyedia email (Resend, bila integrasi email diaktifkan) atau CRM yang kami
+            gunakan untuk mencatat, mengirim konfirmasi penerimaan, dan menindaklanjuti
+            permintaan Anda
           </li>
         </ul>
         <p>
@@ -114,9 +120,9 @@ const sections = [
     title: "Berapa lama data disimpan",
     body: (
       <p>
-        Permintaan disimpan selama diperlukan untuk menindaklanjuti permintaan Anda dan
-        mencatat histori proyek. Anda dapat meminta penghapusan lebih awal kapan saja
-        lewat kontak di bagian Hak Anda.
+        Permintaan disimpan hingga 12 bulan sejak interaksi terakhir untuk
+        menindaklanjuti penawaran dan mencatat histori proyek. Anda dapat meminta
+        penghapusan lebih awal kapan saja lewat kontak di bagian Hak Anda.
       </p>
     ),
   },
@@ -177,11 +183,11 @@ export default function PrivacyPage() {
             Kebijakan Privasi
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
-            Terakhir diperbarui: 19 Desember 2026
+            Terakhir diperbarui: 1 Januari 2027
           </p>
 
           <p className="mt-6 text-base leading-relaxed text-foreground">
-            WebCraft mengumpulkan data terbatas dari formulir pemesanan di {siteConfig.url}.
+            WebCraft mengumpulkan data terbatas dari formulir permintaan penawaran di {siteConfig.url}.
             Halaman ini menjelaskan data apa yang diambil, untuk apa, dan cara Anda
             mengendalikannya.
           </p>
@@ -230,7 +236,7 @@ export default function PrivacyPage() {
               href="/order"
               className="text-sm font-semibold text-primary underline underline-offset-2"
             >
-              Kembali ke formulir pemesanan
+              Kembali ke formulir permintaan penawaran
             </Link>
           </div>
         </article>

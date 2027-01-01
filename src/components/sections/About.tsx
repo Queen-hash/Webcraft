@@ -14,14 +14,14 @@ const checks = [
   },
   {
     href: "/demo",
-    title: "Buka Empat Demo",
-    body: "Coba langsung demo properti, kafe, SaaS, dan katalog di browser untuk menilai tampilan serta alurnya.",
+    title: "Lihat Empat Demo",
+    body: "Coba demo properti, kafe, SaaS, dan katalog langsung di browser untuk menilai tampilan dan alurnya.",
     icon: MonitorPlay,
   },
   {
     href: "/terms",
     title: "Syarat & Ketentuan",
-    body: "Ruang lingkup pekerjaan, ketentuan pembayaran, batas revisi, dan garansi bug dijelaskan tertulis di awal sebelum kamu membayar.",
+    body: "Ruang lingkup pekerjaan, ketentuan pembayaran, batas revisi, dan garansi bug dijelaskan tertulis di awal sebelum Anda membayar.",
     icon: FileCheck2,
   },
 ] as const
@@ -45,16 +45,16 @@ export function About() {
             style={revealDelay(70)}
             className="text-balance font-heading text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl"
           >
-            Punya Rumah Sendiri di Internet
+            Aset Digital Milik Anda Sendiri
           </h2>
           <p
             data-scroll-reveal
             style={revealDelay(140)}
             className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            Algoritma media sosial bisa berubah sewaktu-waktu dan bikin jangkauan konten
-            turun drastis. Website bikin usaha kecil punya aset digital sendiri. Domain
-            terdaftar atas nama kamu, dan akses penuh ke kode sumber setelah pelunasan.
+            Jangkauan media sosial bergantung pada algoritma yang bisa berubah kapan saja.
+            Website memberi usaha Anda aset digital yang Anda kendalikan sendiri. Domain
+            terdaftar atas nama Anda, dan kode sumber menjadi milik Anda setelah pelunasan.
           </p>
           <span
             aria-hidden="true"
@@ -70,21 +70,13 @@ export function About() {
           </div>
 
           <div className="mx-auto w-full max-w-md lg:mx-0 lg:max-w-120">
-            <h3
-              data-scroll-reveal
-              style={revealDelay(0)}
-              className="text-balance font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-[1.75rem]"
-            >
-              Kualitas Terlihat dari Hasilnya, Bukan Sekadar Klaim
-            </h3>
             <p
               data-scroll-reveal
-              style={revealDelay(70)}
-              className="mt-3 max-w-[46ch] text-pretty text-base leading-relaxed text-foreground"
+              style={revealDelay(0)}
+              className="max-w-[46ch] text-pretty text-base leading-relaxed text-foreground"
             >
-              Setiap proyek kami kerjakan dengan standar yang jelas dan terukur. 
-              Lihat langsung contoh tampilan, 
-              estimasi pengerjaan, dan ketentuan lengkapnya di bawah ini.
+              Setiap proyek kami kerjakan dengan standar yang jelas dan terukur. Lihat langsung
+              contoh tampilan, estimasi pengerjaan, dan ketentuan lengkapnya di bawah ini.
             </p>
 
             <ul className="mt-7 space-y-5">

@@ -7,6 +7,10 @@ export type { LeadDraft, LeadErrors, Timeline } from "@/lib/lead-schema"
 export interface LeadRecord extends Omit<LeadDraft, "website"> {
   id: string
   createdAt: string
+  consentAt: string
+  privacyVersion: string
+  termsVersion: string
+  requestId: string
   source: "order-form"
 }
 
@@ -34,8 +38,18 @@ async function forwardToWebhook(record: LeadRecord): Promise<boolean> {
       signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
       cache: "no-store",
     })
+    if (!response.ok) {
+      console.warn(
+        `[orders] webhook failed lead=${record.id} status=${response.status}`
+      )
+    }
     return response.ok
-  } catch {
+  } catch (error) {
+    console.warn(
+      `[orders] webhook failed lead=${record.id} reason=${
+        error instanceof Error ? error.name : "unknown"
+      }`
+    )
     return false
   }
 }
@@ -57,10 +71,15 @@ async function appendToFile(record: LeadRecord): Promise<boolean> {
     await appendFile(
       join(directory, "leads.jsonl"),
       `${JSON.stringify(record)}\n`,
-      "utf8"
+      { encoding: "utf8", mode: 0o600 }
     )
     return true
-  } catch {
+  } catch (error) {
+    console.warn(
+      `[orders] file sink failed lead=${record.id} reason=${
+        error instanceof Error ? error.name : "unknown"
+      }`
+    )
     return false
   }
 }

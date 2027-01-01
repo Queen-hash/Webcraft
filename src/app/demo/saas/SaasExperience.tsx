@@ -88,7 +88,9 @@ function buildStamp() {
 }
 
 function csvCell(value: string | number) {
-  const text = String(value)
+  const raw = String(value)
+  // Neutralize spreadsheet formula injection if this demo helper is reused in production.
+  const text = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test"
 
 const steps = [
-  { title: "Konsultasi dan Riset", detail: "Wawancara kebutuhan 30-60 menit" },
+  { title: "Konsultasi dan Riset", detail: "Wawancara kebutuhan 30–60 menit" },
   { title: "Desain dan Prototipe", detail: "Prototipe interaktif (Figma)" },
-  { title: "Pengembangan", detail: "Integrasi WhatsApp, Maps, dan Analytics" },
-  { title: "Pengujian dan Peluncuran", detail: "Peluncuran ke produksi dan domain" },
-  { title: "Dukungan Setelah Peluncuran", detail: "Perbaikan bug 30 hari setelah peluncuran" },
+  { title: "Pengembangan", detail: "Integrasi WhatsApp, Google Maps, dan analitik" },
+  { title: "Pengujian dan Peluncuran", detail: "Peluncuran ke server produksi dan domain" },
+  { title: "Dukungan Setelah Peluncuran", detail: "Perbaikan bug 30 hari kalender setelah peluncuran" },
 ]
 
 const cards = (page: Page) => page.locator("#process [data-process-step]")
@@ -17,7 +17,7 @@ async function openProcess(page: Page, width: number) {
   await page.waitForTimeout(500)
 }
 
-test("process section renders five pinned steps with dashed connectors on desktop", async ({
+test("process section renders five flat steps with dashed connectors on desktop", async ({
   page,
 }) => {
   await openProcess(page, 1280)
@@ -34,7 +34,7 @@ test("process section renders five pinned steps with dashed connectors on deskto
     await card.scrollIntoViewIfNeeded()
     await expect(card.getByRole("heading", { name: step.title })).toBeVisible()
     await expect(card.getByText(step.detail, { exact: true })).toBeVisible()
-    await expect(card.locator("svg.process-pin")).toHaveCount(1)
+    await expect(card.locator("svg.process-pin")).toHaveCount(0)
     await expect(card).toHaveAttribute("data-visible", "true")
   }
 

@@ -244,7 +244,7 @@ export function CafeExperience() {
             <div className="rr-hero__visual" data-reveal style={revealDelay(2)}>
               <div className="rr-hero__photo">
                 <Image
-                  src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80"
+                  src="/images/demo/photo-1554118811-1e0d58224f24.jpg"
                   alt="Ruang utama kafe dengan meja kayu dan cahaya alami"
                   fill
                   priority
@@ -412,7 +412,7 @@ export function CafeExperience() {
 
               <div className="rr-reserve__photo" data-reveal style={revealDelay(4)}>
                 <Image
-                  src="https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=1200&q=80"
+                  src="/images/demo/photo-1552566626-52f8b828add9.jpg"
                   alt="Meja makan di ruang restoran yang tenang"
                   fill
                   sizes="(min-width: 900px) 40vw, 92vw"

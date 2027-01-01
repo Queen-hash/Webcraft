@@ -30,7 +30,7 @@ export function DemoHandoffBar({ demoName, serviceId }: DemoHandoffBarProps) {
           href={`/order?service=${serviceId}`}
           className="inline-flex items-center rounded-full bg-white px-3 py-1 font-semibold text-[#0f172a] transition-colors hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f172a]"
         >
-          Konsultasi website ini
+          Minta Penawaran
         </Link>
       </nav>
     </aside>

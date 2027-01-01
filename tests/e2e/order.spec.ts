@@ -31,7 +31,7 @@ test("invalid email shows an error without calling the API", async ({ page }) =>
   await fillValidForm(page)
   await page.locator("#email").fill("bukan-email")
   await disableNativeValidation(page)
-  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+  await page.getByRole("button", { name: /Kirim Permintaan via WhatsApp/ }).click()
 
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Alamat email tidak valid"
@@ -53,7 +53,7 @@ test("consent is required before sending", async ({ page }) => {
   await page.goto("/order")
   await fillValidForm(page)
   await disableNativeValidation(page)
-  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+  await page.getByRole("button", { name: /Kirim Permintaan via WhatsApp/ }).click()
 
   await expect(page.locator("form").getByRole("alert")).toContainText(
     "Persetujuan pemrosesan data wajib dicentang"
@@ -85,11 +85,11 @@ test("valid submit stores the lead, then opens WhatsApp", async ({ page }) => {
   await page.goto("/order")
   await fillValidForm(page)
   await page.locator("#consent").check()
-  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+  await page.getByRole("button", { name: /Kirim Permintaan via WhatsApp/ }).click()
 
-  await expect(page.getByText("Pesanan tersimpan.")).toBeVisible()
+  await expect(page.getByText("Permintaan tersimpan.")).toBeVisible()
   await expect(
-    page.getByRole("button", { name: /Pesanan terkirim/ })
+    page.getByRole("button", { name: /Permintaan terkirim/ })
   ).toBeVisible()
 
   expect(captured.value).not.toBeNull()
@@ -127,9 +127,9 @@ test("valid submit sends the readable timeline label", async ({ page }) => {
   await page.locator("#consent").check()
   await page.locator("#timeline").click()
   await page.getByRole("option", { name: "1-2 Minggu" }).click()
-  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+  await page.getByRole("button", { name: /Kirim Permintaan via WhatsApp/ }).click()
 
-  await expect(page.getByText("Pesanan tersimpan.")).toBeVisible()
+  await expect(page.getByText("Permintaan tersimpan.")).toBeVisible()
   const opened = await page.evaluate(
     () => (window as unknown as { __opened: string[] }).__opened
   )
@@ -162,10 +162,10 @@ test("saved order cannot be submitted twice", async ({ page }) => {
   await page.goto("/order")
   await fillValidForm(page)
   await page.locator("#consent").check()
-  await page.getByRole("button", { name: /Kirim Pesanan ke WhatsApp/ }).click()
+  await page.getByRole("button", { name: /Kirim Permintaan via WhatsApp/ }).click()
 
-  await expect(page.getByText("Pesanan tersimpan.")).toBeVisible()
-  const button = page.getByRole("button", { name: /Pesanan terkirim/ })
+  await expect(page.getByText("Permintaan tersimpan.")).toBeVisible()
+  const button = page.getByRole("button", { name: /Permintaan terkirim/ })
   await expect(button).toBeVisible()
   await expect(button).toBeDisabled()
 

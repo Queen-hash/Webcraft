@@ -10,12 +10,13 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { revealDelay } from "@/lib/reveal"
+import { siteConfig } from "@/lib/site"
 
 const faqs = [
   {
-    question: "Saya belum pernah melihat hasil kerja WebCraft. Kenapa saya harus percaya?",
+    question: "Apakah saya bisa melihat contoh hasil kerja sebelum memulai proyek?",
     answer:
-      "Kami belum punya klien berbayar, jadi kami tidak menampilkan testimoni atau angka yang tidak bisa dibuktikan. Yang bisa Anda cek sekarang: empat demo interaktif di halaman ini, harga dan lingkup yang tertulis, serta garansi bug 30 hari. Jika masih ragu, mulai dari konsultasi tanpa biaya.",
+      "Bisa. Empat demo interaktif di bagian Contoh Website bisa Anda buka dan coba sekarang. Anda juga dapat memeriksa harga, lingkup pekerjaan, estimasi waktu, dan garansi bug 30 hari yang tertulis di halaman Layanan dan Syarat. Jika perlu penjelasan, konsultasi awal tanpa biaya.",
   },
   {
     question: "Apakah saya terikat hosting dan domain WebCraft?",
@@ -25,12 +26,12 @@ const faqs = [
   {
     question: "Berapa kali saya bisa revisi desain?",
     answer:
-      "Dua putaran revisi desain per halaman. Revisi kecil seperti teks, warna, atau jarak setelahnya tidak dihitung. Perubahan arah atau fitur baru di luar lingkup dihitung sebagai pekerjaan tambahan dan disepakati dulu.",
+      "Dua putaran revisi desain per halaman. Revisi teks, warna, atau jarak setelah desain disetujui tidak dihitung selama masih dalam lingkup. Perubahan arah desain atau fitur baru dihitung sebagai pekerjaan tambahan dan disepakati lebih dahulu.",
   },
   {
-    question: "Bagaimana kalau hasilnya tidak cocok dengan keinginan saya?",
+    question: "Bagaimana jika hasilnya tidak sesuai keinginan saya?",
     answer:
-      "Anda melihat dan menyetujui desain sebelum pengembangan. Dua putaran revisi memberi ruang untuk menyesuaikan tampilan sebelum kode ditulis. Jika arah proyek berubah setelah desain disetujui, perubahan itu dibahas sebagai lingkup tambahan.",
+      "Anda melihat dan menyetujui desain sebelum pengembangan dimulai. Dua putaran revisi memberi ruang untuk menyesuaikan tampilan sebelum kode ditulis. Jika arah proyek berubah setelah desain disetujui, perubahan itu dibahas sebagai lingkup tambahan.",
   },
   {
     question: "Bagaimana cara pembayarannya?",
@@ -40,22 +41,22 @@ const faqs = [
   {
     question: "Apa yang dijamin selama 30 hari?",
     answer:
-      "Perbaikan bug pada fitur yang sudah disepakati. Garansi tidak mencakup fitur baru, perubahan konten, atau masalah yang berasal dari layanan pihak ketiga seperti hosting, domain, dan jaringan.",
+      "Perbaikan bug pada fitur yang sudah disepakati selama 30 hari kalender setelah peluncuran. Garansi tidak mencakup fitur baru, perubahan konten, atau masalah yang berasal dari layanan pihak ketiga seperti hosting, domain, dan jaringan.",
   },
   {
     question: "Berapa lama pengerjaannya?",
     answer:
-      "Landing page biasanya 7-10 hari kerja, company profile 10-14 hari kerja, dan katalog produk 14-21 hari kerja setelah materi lengkap. Pengembangan khusus disepakati setelah lingkupnya jelas.",
+      "Landing page 5–7 hari kerja, company profile 7–14 hari kerja, dan katalog produk 14–21 hari kerja. Waktu dihitung setelah uang muka diterima dan materi lengkap. Pengembangan khusus disepakati setelah lingkupnya jelas.",
   },
   {
-    question: "Apakah harga sudah termasuk domain?",
+    question: "Apakah harga sudah termasuk hosting dan domain?",
     answer:
-      "Harga paket mencakup SSL dan hosting 1 tahun. Domain didaftarkan atas nama Anda, dan biaya domain disepakati terpisah di penawaran.",
+      "Harga paket mencakup hosting 1 tahun dan SSL. Domain didaftarkan atas nama Anda, dan biaya domain disepakati terpisah di penawaran.",
   },
   {
     question: "Siapa yang mengerjakan proyek saya?",
     answer:
-      "WebCraft adalah studio web independen. Anda berkomunikasi langsung lewat WhatsApp dan email yang tertera di situs ini, bukan lewat tim penjualan perantara.",
+      "WebCraft adalah studio web independen. Anda berkomunikasi langsung lewat WhatsApp dan email yang tertera di situs ini, tanpa perantara.",
   },
 ]
 
@@ -91,16 +92,18 @@ export function FAQ() {
               Yang Sering Ditanyakan Sebelum Mulai
             </h2>
             <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Kalau pertanyaan Anda belum terjawab, kirim WhatsApp. Kami jawab apa adanya.
+              Jika pertanyaan Anda belum terjawab, hubungi kami lewat WhatsApp.
             </p>
             <Link
-              href="https://wa.me/6285926512865?text=Halo%20WebCraft%2C%20saya%20mau%20bertanya%20soal%20pembuatan%20website"
+              href={`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(
+                "Halo WebCraft, saya mau bertanya soal pembuatan website"
+              )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
               <MessageSquare className="h-4 w-4" aria-hidden="true" />
-              Tanya lewat WhatsApp
+              Konsultasi via WhatsApp
             </Link>
           </div>
 
@@ -129,7 +132,9 @@ export function FAQ() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c"),
+        }}
       />
     </section>
   )

@@ -9,22 +9,6 @@ import { cn } from "@/lib/utils"
 
 type Connector = { id: string; d: string }
 
-const cardRotations = [
-  "rotate-[-1.4deg] md:rotate-[-2.2deg]",
-  "rotate-[1.2deg] md:rotate-[2deg]",
-  "rotate-[-1.1deg] md:rotate-[-1.8deg]",
-  "rotate-[1.3deg] md:rotate-[2.1deg]",
-  "rotate-[-1.2deg] md:rotate-[-1.9deg]",
-]
-
-function PushPin({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
-    </svg>
-  )
-}
-
 function offsetWithin(el: HTMLElement, ancestor: HTMLElement) {
   let x = 0
   let y = 0
@@ -135,16 +119,12 @@ export function Process() {
             style={revealDelay(140)}
             className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg"
           >
-            Proses transparan, dua putaran revisi desain, dan estimasi timeline yang
-            disepakati sebelum mulai.
+            Proses kerja yang transparan, dua putaran revisi desain, dan estimasi waktu
+            yang disepakati sebelum proyek dimulai.
           </p>
         </header>
 
         <div ref={boardRef} className="process-board relative mx-auto max-w-5xl">
-          <div
-            aria-hidden="true"
-            className="process-paper pointer-events-none absolute -inset-x-4 -inset-y-8"
-          />
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full md:block"
@@ -154,9 +134,8 @@ export function Process() {
             ))}
           </svg>
 
-          <ol className="relative z-10 grid items-start gap-7 md:grid-cols-2 md:gap-x-12 md:gap-y-10 lg:gap-x-20 lg:gap-y-12">
+          <ol className="relative z-10 grid items-start gap-5 md:grid-cols-2 md:gap-x-10 md:gap-y-8 lg:gap-x-16 lg:gap-y-10">
             {processSteps.map((step, index) => {
-              const tone = index % 2 === 0 ? "accent" : "ink"
               const alignRight = index % 2 === 1
 
               return (
@@ -167,47 +146,40 @@ export function Process() {
                   style={revealDelay((index % 2) * 90)}
                   className={cn(
                     "process-step flex justify-center",
-                    alignRight ? "md:mt-14 md:justify-end lg:mt-16" : "md:justify-start"
+                    alignRight ? "md:mt-10 md:justify-end lg:mt-12" : "md:justify-start"
                   )}
                 >
                   <article
                     ref={(node) => {
                       cardRefs.current[index] = node
                     }}
-                    data-tone={tone}
-                    className={cn(
-                      "process-card w-full max-w-[26rem] rounded-[1.75rem] border border-border bg-card p-2.5",
-                      cardRotations[index % cardRotations.length]
-                    )}
+                    className="process-card w-full max-w-[26rem] rounded-2xl border border-border bg-card p-5 sm:p-6"
                   >
-                    <div className="flex justify-center pb-2.5 pt-1">
-                      <PushPin className="process-pin h-7 w-7" />
-                    </div>
-                    <div className="process-panel rounded-[1.2rem] border p-5 sm:p-6">
-                      <span className="process-number block font-heading text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-[2.75rem]">
+                    <div className="flex items-baseline gap-3">
+                      <span className="process-number font-heading text-3xl font-extrabold leading-none tracking-tight tabular-nums">
                         {String(step.id).padStart(2, "0")}
                       </span>
-                      <h3 className="mt-2.5 font-heading text-lg font-bold leading-snug text-foreground sm:text-xl">
+                      <h3 className="font-heading text-lg font-bold leading-snug text-foreground sm:text-xl">
                         {step.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {step.description}
-                      </p>
-                      <ul className="process-details mt-4 space-y-1.5 border-t pt-3.5">
-                        {step.details.map((detail) => (
-                          <li
-                            key={detail}
-                            className="flex items-start gap-2 text-xs leading-snug text-muted-foreground sm:text-[0.8125rem]"
-                          >
-                            <span
-                              className="process-bullet mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
-                              aria-hidden="true"
-                            />
-                            <span>{detail}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
+                    <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                      {step.description}
+                    </p>
+                    <ul className="process-details mt-4 space-y-1.5 border-t border-border pt-3.5">
+                      {step.details.map((detail) => (
+                        <li
+                          key={detail}
+                          className="flex items-start gap-2 text-xs leading-snug text-muted-foreground sm:text-[0.8125rem]"
+                        >
+                          <span
+                            className="process-bullet mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                            aria-hidden="true"
+                          />
+                          <span>{detail}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </article>
                 </li>
               )

@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site"
+
 export interface Property {
   id: string
   title: string
@@ -21,8 +23,7 @@ export interface FilterOption {
   max?: number
 }
 
-const photo = (id: string) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`
+const photo = (id: string) => `/images/demo/${id}.jpg`
 
 export const locationOptions: FilterOption[] = [
   { value: "all", label: "Semua lokasi" },
@@ -153,16 +154,14 @@ export const properties: Property[] = [
   },
 ]
 
-const whatsappNumber = "6285926512865"
-
 export const heroPhoto = photo("photo-1600596542815-ffad4c1539a9")
 
 export const whatsappLink = (property: Property) => {
   const message = `Halo WebCraft, saya tertarik dengan ${property.title} di ${property.locationLabel} dari demo Prima Properti. Boleh info lebih lanjut?`
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`
 }
 
 export const whatsappInquiryLink = () => {
   const message = "Halo WebCraft, saya ingin bertanya tentang unit yang tersedia di demo Prima Properti."
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`
+  return `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`
 }
